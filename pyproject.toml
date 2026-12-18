@@ -1,0 +1,15 @@
+[project]
+name = "butterfly_core"
+authors = [{ name = "Butterfly Group, Digital & AI Development", email = "dev@butterfly.example" }]
+description = "Shared foundations for Butterfly Frappe apps: insert-only audit records, hash chain, locked copy and replay"
+requires-python = ">=3.14"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = ["azure-storage-blob>=12.20", "azure-identity>=1.17"]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
