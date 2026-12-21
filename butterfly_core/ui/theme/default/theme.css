@@ -1,3 +1,48 @@
-/* Site-wide CSS for every UI screen. Edit it on the ui-theme screen in the sandbox, then export-ui-theme. */
+/* Sommoti look (mockups of 21 Dec 2026): teal top bar, light surface, white rounded cards,
+   amber for "waiting / draft", red for "over SLA". Every UI screen gets these classes.
+   Edit on the ui-theme screen in the sandbox, then export-ui-theme. */
 body.ui-web { background: var(--ui-surface); color: var(--ui-text); font-family: var(--ui-font); }
+.ui-screen { --ui-line: #e4e7eb; --ui-muted: #616e7c; --ui-primary-soft: #dcf3ef; --ui-amber-soft: #fff4dd; --ui-red-soft: #fde4e4; }
 .ui-screen a { color: var(--ui-primary); }
+.ui-screen h1, .ui-screen h2 { font-weight: 700; letter-spacing: -.01em; }
+
+/* Top bar and section navigation */
+.ui-topbar { background: var(--ui-primary); color: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.ui-nav { display: flex; gap: 22px; align-items: center; }
+.ui-nav a { color: rgba(255,255,255,.85); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.ui-nav a.on, .ui-nav a[aria-current="page"] { color: #fff; font-weight: 600; border-bottom-color: #fff; }
+
+/* Left menu (desktop) */
+.ui-side { background: #fff; border-right: 1px solid var(--ui-line); padding: 16px 10px; }
+.ui-side h6 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); margin: 16px 8px 6px; }
+.ui-side a { display: block; padding: 7px 10px; border-radius: var(--ui-radius); color: var(--ui-text); text-decoration: none; }
+.ui-side a.on, .ui-side a[aria-current="page"] { background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 600; }
+
+/* Cards, banners, tables */
+.ui-card { background: #fff; border: 1px solid var(--ui-line); border-radius: calc(var(--ui-radius) * 1.25); box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.ui-card-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
+.ui-banner { background: var(--ui-amber-soft); border: 1px solid #f3d9a4; color: #8a5300; border-radius: var(--ui-radius); padding: 10px 14px; }
+.ui-table { width: 100%; border-collapse: collapse; background: #fff; }
+.ui-table th { background: #f2f5f7; color: var(--ui-muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-align: left; padding: 10px 12px; }
+.ui-table td { padding: 11px 12px; border-top: 1px solid var(--ui-line); }
+.ui-table tr.on td { background: #eef9f6; }
+
+/* Buttons and pills */
+.ui-btn { border-radius: var(--ui-radius); }
+.ui-btn-primary { background: var(--ui-primary); border-color: var(--ui-primary); color: #fff; }
+.ui-btn-outline-danger { background: #fff; color: #b42318; border: 1px solid #f1b5b5; }
+.ui-badge-amber, .ui-pill-amber { background: var(--ui-amber-soft); color: #8a5300; }
+.ui-badge-red, .ui-pill-red { background: var(--ui-red-soft); color: #a3102f; }
+.ui-badge-green, .ui-pill-green { background: #e3f4ec; color: #0a6b4d; }
+
+/* Step progress bar (request route): done = teal, current = amber, to do = grey */
+.ui-steps { display: flex; gap: 4px; }
+.ui-steps > i { flex: 1; height: 5px; border-radius: 3px; background: #e4e7eb; }
+.ui-steps > i.done { background: var(--ui-primary); }
+.ui-steps > i.now { background: var(--ui-secondary); }
+
+/* Timeline dots */
+.ui-timeline { list-style: none; margin: 0; padding: 0; }
+.ui-timeline li { position: relative; padding: 0 0 12px 24px; }
+.ui-timeline li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--ui-primary); }
+.ui-timeline li.now::before { background: #fff; border: 2px solid var(--ui-secondary); width: 9px; height: 9px; }
