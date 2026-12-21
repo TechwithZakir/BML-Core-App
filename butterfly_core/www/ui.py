@@ -20,7 +20,7 @@ def get_context(context):
 	if frappe.session.user == "Guest":
 		target = "/ui/" + screen if screen != "home" else "/ui"
 		frappe.local.flags.redirect_location = "/login?redirect-to=" + frappe.utils.quote(target)
-		raise frappe.Redirect
+		raise frappe.Redirect(302)  # temporary: a cached 301 would keep signed-in users on the login page
 	context.no_header = context.no_footer = True
 	context.no_breadcrumbs = True
 	context.csrf_token = frappe.sessions.get_csrf_token()
