@@ -1,0 +1,47 @@
+{
+ "title": "Sample request form",
+ "title_bn": "নমুনা অনুরোধ ফর্ম",
+ "host": "both",
+ "sandbox_only": true,
+ "roles": ["System Manager", "UI Admin"],
+ "config": {
+  "tile": {"group": "Samples", "icon": "edit", "order": 10},
+  "doctype": "UI Sample Request",
+  "title_field": "request_title",
+  "steps": ["Draft", "Submitted"],
+  "sections": [
+   {"label": "Request", "label_bn": "অনুরোধ", "fields": [
+    {"fieldname": "request_title", "label": "Request title", "label_bn": "অনুরোধের শিরোনাম", "type": "data", "reqd": 1, "wide": 1, "placeholder": "e.g. Laptop for the new analyst"},
+    {"fieldname": "request_type", "label": "Request type", "label_bn": "অনুরোধের ধরন", "type": "select", "reqd": 1, "options": ["Purchase", "Travel", "Leave", "IT access", "Other"]},
+    {"fieldname": "priority", "label": "Priority", "label_bn": "অগ্রাধিকার", "type": "select", "options": ["Low", "Normal", "High", "Urgent"], "default": "Normal"},
+    {"fieldname": "needed_by", "label": "Needed by", "label_bn": "প্রয়োজনের তারিখ", "type": "date", "reqd": 1, "not_past": 1},
+    {"fieldname": "department", "label": "Department", "label_bn": "বিভাগ", "type": "data"}
+   ]},
+   {"label": "Cost", "label_bn": "খরচ", "fields": [
+    {"fieldname": "amount", "label": "Amount (BDT)", "label_bn": "পরিমাণ (টাকা)", "type": "currency", "min": 0, "reqd_if": {"request_type": "Purchase"}, "help": "Needed for a purchase request."},
+    {"fieldname": "cost_centre", "label": "Cost centre", "label_bn": "কস্ট সেন্টার", "type": "data"}
+   ]},
+   {"label": "Details", "label_bn": "বিস্তারিত", "fields": [
+    {"fieldname": "justification", "label": "Justification", "label_bn": "যৌক্তিকতা", "type": "text", "reqd": 1, "wide": 1, "placeholder": "Why is this needed, and what happens without it?"}
+   ]}
+  ],
+  "labels_en": {
+   "heading": "Requests", "new": "New request", "mine": "Recent requests", "empty": "No requests yet. Start one with New request.",
+   "save": "Save draft", "submit": "Submit", "cancel": "Cancel request", "amend": "Amend", "open_desk": "Open in Desk",
+   "new_title": "New request", "saved": "Saved", "submitted": "Submitted", "cancelled": "Cancelled",
+   "required": "This field is required.", "not_past": "This date can't be in the past.", "min": "This can't be below",
+   "fix": "Please fix the highlighted fields.", "confirm_submit": "Submit this request? It can't be edited after submitting.",
+   "confirm_cancel": "Cancel this request?", "read_only": "Submitted requests can't be edited.", "requested_by": "Requested by",
+   "created": "Created", "modified": "Last changed", "unsaved": "Unsaved changes", "draft": "Draft", "discard": "Discard your unsaved changes?"
+  },
+  "labels_bn": {
+   "heading": "অনুরোধ", "new": "নতুন অনুরোধ", "mine": "সাম্প্রতিক অনুরোধ", "empty": "এখনও কোনো অনুরোধ নেই। নতুন অনুরোধ দিয়ে শুরু করুন।",
+   "save": "খসড়া সংরক্ষণ", "submit": "জমা দিন", "cancel": "অনুরোধ বাতিল", "amend": "সংশোধন", "open_desk": "ডেস্কে খুলুন",
+   "new_title": "নতুন অনুরোধ", "saved": "সংরক্ষিত", "submitted": "জমা হয়েছে", "cancelled": "বাতিল",
+   "required": "এই ঘরটি পূরণ করতে হবে।", "not_past": "তারিখটি অতীতের হতে পারবে না।", "min": "এর চেয়ে কম হতে পারবে না",
+   "fix": "চিহ্নিত ঘরগুলো ঠিক করুন।", "confirm_submit": "অনুরোধটি জমা দেবেন? জমা দেওয়ার পর আর সম্পাদনা করা যাবে না।",
+   "confirm_cancel": "অনুরোধটি বাতিল করবেন?", "read_only": "জমা দেওয়া অনুরোধ সম্পাদনা করা যায় না।", "requested_by": "অনুরোধকারী",
+   "created": "তৈরি", "modified": "সর্বশেষ পরিবর্তন", "unsaved": "অসংরক্ষিত পরিবর্তন", "draft": "খসড়া", "discard": "অসংরক্ষিত পরিবর্তন বাদ দেবেন?"
+  }
+ }
+}

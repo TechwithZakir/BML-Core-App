@@ -358,3 +358,30 @@ class TestUIScreens(IntegrationTestCase):
 		self.assertIn("--navbar-bg: #123456;", css)
 		self.assertIn("--font-stack: Inter, sans-serif;", css)
 		self.assertIn('[data-theme="light"]', css)
+		self.assertIn(".form-layout .form-section.card-section.visible-section", css)
+		self.assertIn("--control-bg: #ffffff;", css)
+
+	def test_13_sample_request_screen_ships_and_its_form_matches_the_doctype(self):
+		path = Path(frappe.get_app_path("butterfly_core")) / "ui" / "screens" / "sample-request" / "screen.json"
+		cfg = json.loads(path.read_text(encoding="utf-8"))["config"]
+		meta = frappe.get_meta(cfg["doctype"])
+		self.assertTrue(meta.is_submittable)
+		for sec in cfg["sections"]:
+			for f in sec["fields"]:
+				self.assertTrue(meta.get_field(f["fieldname"]), f["fieldname"])
+				if f.get("reqd"):
+					self.assertTrue(meta.get_field(f["fieldname"]).reqd, f["fieldname"])
+
+	def test_14_sample_request_server_checks_and_submit(self):
+		from frappe.utils import add_days, today
+		base = {"doctype": "UI Sample Request", "request_title": "Laptop", "request_type": "Purchase",
+			"needed_by": add_days(today(), 3), "justification": "New analyst", "amount": 0}
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(dict(base)).insert()
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(dict(base, amount=100, needed_by=add_days(today(), -1))).insert()
+		doc = frappe.get_doc(dict(base, amount=125000)).insert()
+		self.assertEqual(doc.status, "Draft")
+		self.assertEqual(doc.requested_by, frappe.session.user)
+		doc.submit()
+		self.assertEqual(frappe.db.get_value("UI Sample Request", doc.name, "status"), "Submitted")

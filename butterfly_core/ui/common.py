@@ -134,17 +134,18 @@ def desk_css(tokens: dict) -> str:
 	if p:
 		common_v += [f"--primary: {p}", f"--primary-color: {p}", f"--btn-primary: {p}", f"--border-primary: {p}",
 			f"--navbar-bg: {p}", "--focus-ring: 0 0 0 2px var(--bfx-tint-4)"]
-		for target, base, accent in ((light_v, "#ffffff", f"color-mix(in srgb, {p} 82%, #000000)"),
-				(dark_v, "#171717", f"color-mix(in srgb, {p} 55%, #ffffff)")):
+		for target, base, accent, line, strong in ((light_v, "#ffffff", f"color-mix(in srgb, {p} 82%, #000000)", "#e1e8e7", "#cfd9d8"),
+				(dark_v, "#171717", f"color-mix(in srgb, {p} 55%, #ffffff)", "#2e2e2e", "#3d3d3d")):
 			mix = lambda pct, b=base: f"color-mix(in srgb, {p} {pct}%, {b})"
-			target += [f"--bfx-accent-text: {accent}", f"--bfx-primary-dark: color-mix(in srgb, {p} 82%, #000000)",
+			target += [f"--bfx-line: {line}", f"--bfx-line-strong: {strong}",
+				f"--bfx-accent-text: {accent}", f"--bfx-primary-dark: color-mix(in srgb, {p} 82%, #000000)",
 				f"--bfx-tint-1: {mix(4)}", f"--bfx-tint-2: {mix(8)}", f"--bfx-tint-3: {mix(15)}", f"--bfx-tint-4: {mix(28)}",
 				f"--sidebar-select-color: {mix(15)}", f"--highlight-color: {mix(6)}", f"--subtle-accent: {mix(4)}",
 				f"--subtle-fg: {mix(8)}", f"--fg-hover-color: {mix(8)}"]
 		light_v += [f"--surface-sidebar: color-mix(in srgb, {p} 3%, #ffffff)", f"--desk-sidebar-bg: color-mix(in srgb, {p} 3%, #ffffff)"]
 	if surface:
 		light_v += [f"--bg-color: {surface}", "--fg-color: #ffffff", "--card-bg: #ffffff", "--modal-bg: #ffffff",
-			"--popover-bg: #ffffff"]
+			"--popover-bg: #ffffff", "--control-bg: #ffffff"]
 	if text:
 		light_v += [f"--text-color: {text}", f"--heading-color: {text}"]
 	if t["font_family"]:
@@ -233,6 +234,35 @@ HTML .es-button:not([data-theme]):not(.btn-danger) { --bt-solid-bg: var(--primar
   --bt-solid-bg-active: var(--bfx-primary-dark); --bt-solid-fg: #fff; }
 HTML .es-button.primary-action { background: var(--primary); color: #fff; }
 HTML .es-button.primary-action:hover { background: var(--bfx-primary-dark); }
+
+/* DocType forms (entry and edit pages), as in the mockups: the page is the light surface and every
+   section, the tab bar, the side panel and the comments sit on it as white rounded cards. */
+HTML .std-form-layout > .form-layout > .form-page, HTML .form-layout > .form-page { background-color: transparent; box-shadow: none; }
+HTML .form-layout .form-section.card-section.visible-section { background: var(--fg-color); border: 1px solid var(--bfx-line);
+  border-radius: var(--border-radius-lg); margin: 12px 0; padding: 6px 20px 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+HTML .form-layout .form-section .section-head { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--bfx-accent-text); padding: 12px 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--bfx-line); }
+HTML .form-layout .form-section .section-head.collapsed { border-bottom-color: transparent; margin-bottom: 0; }
+HTML .form-tabs-list { border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); margin-top: 12px; padding: 0 12px; }
+HTML .form-tabs-list .form-tabs .nav-link { color: var(--text-muted); }
+HTML .form-tabs-list .form-tabs .nav-link.active, HTML .form-tabs .nav-item .nav-link.active {
+  color: var(--bfx-accent-text) !important; border-bottom: 2px solid var(--primary) !important; font-weight: 600; }
+HTML .frappe-control .control-label, HTML .frappe-control .label-area { color: var(--text-color); font-weight: 500; }
+HTML .frappe-control .control-label.reqd::after { color: #c0392b; }
+HTML .form-layout .frappe-control .form-control, HTML .form-layout .frappe-control .awesomplete input,
+HTML .form-layout .frappe-control select.form-control { border: 1px solid var(--bfx-line-strong); }
+HTML .form-layout .frappe-control .form-control:hover { border-color: var(--bfx-tint-4); }
+HTML .form-layout .frappe-control .form-control:focus { border-color: var(--primary); box-shadow: var(--focus-ring); }
+HTML .form-layout .frappe-control .like-disabled-input, HTML .form-layout .frappe-control .control-value.like-disabled-input {
+  border: 1px dashed var(--bfx-line-strong); }
+HTML .form-layout .frappe-control.has-error .form-control { border-color: #d64545; }
+HTML .form-sidebar.overlay-sidebar, HTML .layout-side-section .form-sidebar { background: var(--fg-color); border: 1px solid var(--bfx-line);
+  border-radius: var(--border-radius-lg); padding: 14px; margin-top: 12px; }
+HTML .form-footer { background: var(--fg-color); border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg);
+  margin: 12px 0 24px; padding: 8px 20px 18px; }
+HTML .form-footer .timeline-item.activity-title, HTML .form-footer .new-timeline .timeline-item { background: transparent; }
+HTML .form-footer .comment-input-header, HTML .form-footer .timeline-label { color: var(--bfx-accent-text); }
+HTML .form-message { border-radius: var(--border-radius-lg); }
 
 /* Frappe v16 sidebar: active item tinted, with a theme bar on its left */
 HTML .body-sidebar .standard-sidebar-item.active-sidebar, HTML .active-sidebar { background: var(--bfx-tint-3); box-shadow: inset 3px 0 0 var(--primary); }

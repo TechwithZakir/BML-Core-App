@@ -1,0 +1,32 @@
+<div class="sr">
+  <div class="sr-top">
+    <h2 class="sr-heading" data-t="heading"></h2>
+    <button type="button" class="sr-btn sr-btn-primary" data-act="new"></button>
+  </div>
+  <div class="sr-grid">
+    <aside class="sr-list ui-card" aria-labelledby="sr-mine">
+      <div class="ui-card-label sr-list-head" id="sr-mine" data-t="mine"></div>
+      <ul class="sr-items" role="listbox" aria-labelledby="sr-mine"></ul>
+    </aside>
+    <section class="sr-main">
+      <div class="sr-doc-head ui-card">
+        <div class="sr-doc-title">
+          <h3 class="sr-title"></h3>
+          <span class="sr-status"></span>
+          <span class="sr-dirty ui-muted" hidden></span>
+        </div>
+        <div class="sr-steps ui-steps" aria-hidden="true"></div>
+        <div class="sr-meta ui-muted"></div>
+      </div>
+      <div class="sr-banner" role="alert" hidden></div>
+      <form class="sr-form" novalidate></form>
+      <div class="sr-actions">
+        <a class="sr-desk-link" href="#" hidden data-t="open_desk"></a>
+        <span class="sr-spacer"></span>
+        <button type="button" class="sr-btn sr-btn-danger" data-act="cancel" hidden></button>
+        <button type="button" class="sr-btn" data-act="save"></button>
+        <button type="button" class="sr-btn sr-btn-primary" data-act="submit"></button>
+      </div>
+    </section>
+  </div>
+</div>

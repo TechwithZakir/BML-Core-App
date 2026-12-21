@@ -1,0 +1,58 @@
+/* Sample DocType entry and edit page in the Sommoti look: list of requests on the left,
+   the request as white section cards on the right, actions in a sticky footer. */
+.sr { padding: calc(var(--ui-space, 8px) * 2); max-width: 1200px; margin: 0 auto; color: var(--ui-text, #1f2933); }
+.sr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sr-heading { font-size: 20px; margin: 0; }
+.sr-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+.sr-list { padding: 12px 0 6px; position: sticky; top: 12px; }
+.sr-list-head { padding: 0 14px 8px; }
+.sr-items { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow: auto; }
+.sr-items li { padding: 10px 14px; border-top: 1px solid var(--ui-line, #e4e7eb); cursor: pointer; display: grid; gap: 3px; }
+.sr-items li:hover { background: #f4faf9; }
+.sr-items li.on { background: var(--ui-primary-soft, #dcf3ef); box-shadow: inset 3px 0 0 var(--ui-primary, #11756c); }
+.sr-items li b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-items li .sr-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ui-muted, #616e7c); }
+.sr-items .sr-empty { cursor: default; color: var(--ui-muted, #616e7c); }
+.sr-main { display: grid; gap: 12px; min-width: 0; }
+.sr-doc-head { padding: 16px 18px; display: grid; gap: 10px; }
+.sr-doc-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sr-title { margin: 0; font-size: 18px; font-weight: 700; }
+.sr-meta { font-size: 12px; }
+.sr-banner { background: var(--ui-red-soft, #fde4e4); color: #a3102f; border: 1px solid #f1b5b5; border-radius: var(--ui-radius, 8px); padding: 10px 14px; white-space: pre-line; }
+.sr-banner.info { background: var(--ui-amber-soft, #fff4dd); color: #8a5300; border-color: #f3d9a4; }
+.sr-form { display: grid; gap: 12px; }
+.sr-section { padding: 0 0 6px; }
+.sr-section > h4 { margin: 0; padding: 12px 18px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ui-primary, #11756c); border-bottom: 1px solid var(--ui-line, #e4e7eb); }
+.sr-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; padding: 16px 18px 10px; }
+.sr-field { display: grid; gap: 5px; align-content: start; }
+.sr-field.wide { grid-column: 1 / -1; }
+.sr-field label { font-size: 13px; font-weight: 600; color: var(--ui-text, #1f2933); }
+.sr-field label .req { color: #c0392b; margin-left: 2px; }
+.sr-field input, .sr-field select, .sr-field textarea { width: 100%; border: 1px solid #d3dcdb; border-radius: var(--ui-radius, 8px);
+  background: #fff; padding: 8px 10px; font: inherit; font-size: 14px; color: inherit; }
+.sr-field textarea { min-height: 96px; resize: vertical; }
+.sr-field input:focus, .sr-field select:focus, .sr-field textarea:focus { outline: none; border-color: var(--ui-primary, #11756c);
+  box-shadow: 0 0 0 3px rgba(17, 117, 108, .18); }
+.sr-field input[readonly], .sr-field select:disabled, .sr-field textarea[readonly] { background: #f2f5f5; color: #52606d; }
+.sr-field.invalid input, .sr-field.invalid select, .sr-field.invalid textarea { border-color: #d64545; background: #fff8f8; }
+.sr-field .sr-help { font-size: 12px; color: var(--ui-muted, #616e7c); }
+.sr-field .sr-err { font-size: 12px; color: #b42318; }
+.sr-field .sr-amount { text-align: right; font-variant-numeric: tabular-nums; }
+.sr-actions { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fff;
+  border: 1px solid var(--ui-line, #e4e7eb); border-radius: calc(var(--ui-radius, 8px) * 1.25); box-shadow: 0 -4px 12px rgba(16,24,40,.05); }
+.sr-spacer { flex: 1; }
+.sr-btn { border: 1px solid #cdd7d6; background: #fff; color: var(--ui-text, #1f2933); border-radius: var(--ui-radius, 8px);
+  padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sr-btn:hover { border-color: var(--ui-primary, #11756c); color: var(--ui-primary, #11756c); }
+.sr-btn-primary { background: var(--ui-primary, #11756c); border-color: var(--ui-primary, #11756c); color: #fff; }
+.sr-btn-primary:hover { filter: brightness(.92); color: #fff; }
+.sr-btn-danger { color: #b42318; border-color: #f1b5b5; }
+.sr-btn-danger:hover { color: #fff; background: #b42318; border-color: #b42318; }
+.sr-btn:disabled { opacity: .55; cursor: default; }
+.sr-desk-link { font-size: 13px; }
+@media (max-width: 860px) {
+  .sr-grid { grid-template-columns: 1fr; }
+  .sr-list { position: static; }
+  .sr-fields { grid-template-columns: 1fr; }
+}
