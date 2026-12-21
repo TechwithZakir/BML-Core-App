@@ -214,6 +214,30 @@ HTML .modal-content { border-radius: var(--border-radius-lg); border-top: 4px so
 HTML .dropdown-item.active, HTML .dropdown-item:active { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
 HTML .awesomplete > ul > li[aria-selected="true"] { background: var(--bfx-tint-3); }
 
+/* Frappe v16 shell: the left dock rail and the app launcher's top bar take the teal bar of the mockup */
+HTML .dock { background: var(--primary); --dock-ink: rgba(255,255,255,.82); --dock-ink-hover: #fff; --dock-ink-active: var(--primary); }
+HTML .dock .dock-logo, HTML .dock .dock-utilities:not(:empty) { border-bottom-color: rgba(255,255,255,.22); }
+HTML .dock .dock-item, HTML .dock .dock-utilities .dock-item { color: var(--dock-ink); }
+HTML .dock .dock-item:hover, HTML .dock .dock-utilities .dock-item:hover { background: rgba(255,255,255,.16); color: #fff; }
+HTML .dock .dock-item.active { background: #fff; color: var(--primary); }
+HTML .desktop-navbar { background: var(--primary); color: #fff; }
+HTML .desktop-navbar svg.icon { stroke: #fff; }
+HTML .desktop-navbar input, HTML .desktop-navbar .search-bar, HTML .desktop-navbar [class*="search"] { color: var(--text-color); }
+
+/* Frappe v16 page head: white bar with a theme underline and a theme-coloured title */
+HTML .page-head { background: var(--fg-color, #fff); border-bottom: 2px solid var(--primary); }
+HTML .page-head .page-title .title-text, HTML .page-head .page-title { color: var(--bfx-accent-text); font-weight: 600; }
+
+/* Frappe v16 buttons (es-button): solid buttons such as "Add User" or "Save" in the theme colour */
+HTML .es-button:not([data-theme]):not(.btn-danger) { --bt-solid-bg: var(--primary); --bt-solid-bg-hover: var(--bfx-primary-dark);
+  --bt-solid-bg-active: var(--bfx-primary-dark); --bt-solid-fg: #fff; }
+HTML .es-button.primary-action { background: var(--primary); color: #fff; }
+HTML .es-button.primary-action:hover { background: var(--bfx-primary-dark); }
+
+/* Frappe v16 sidebar: active item tinted, with a theme bar on its left */
+HTML .body-sidebar .standard-sidebar-item.active-sidebar, HTML .active-sidebar { background: var(--bfx-tint-3); box-shadow: inset 3px 0 0 var(--primary); }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor { color: var(--bfx-accent-text); font-weight: 600; }
+
 """
 
 # Status pills in the mockup colours, light mode only.
@@ -223,4 +247,10 @@ HTML .indicator-pill.blue, HTML .indicator-pill-right.blue { background: var(--b
 HTML .indicator-pill.orange, HTML .indicator-pill.yellow { background: #fff4dd; color: #8a5300; }
 HTML .indicator-pill.red { background: #fde4e4; color: #a3102f; }
 HTML .indicator-pill.green { background: #e3f4ec; color: #0a6b4d; }
+/* Frappe v16 badges (es-badge) */
+HTML .es-badge[data-theme=blue], HTML .es-badge[data-theme=cyan], HTML .es-badge[data-theme=light-blue] {
+  --c-fill: var(--bfx-tint-3); --c-fg: var(--bfx-accent-text); --c-solid-bg: var(--primary); }
+HTML .es-badge[data-theme=orange], HTML .es-badge[data-theme=yellow], HTML .es-badge[data-theme=amber] { --c-fill: #fff4dd; --c-fg: #8a5300; }
+HTML .es-badge[data-theme=red] { --c-fill: #fde4e4; --c-fg: #a3102f; }
+HTML .es-badge[data-theme=green] { --c-fill: #e3f4ec; --c-fg: #0a6b4d; }
 """
