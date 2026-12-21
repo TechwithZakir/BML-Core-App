@@ -76,7 +76,7 @@ def live_theme_version(version_no: int | None = None):
 
 
 def publish_theme(tokens: dict, global_css: str, source: str, change_note: str = "", published_by: str | None = None):
-	frappe.db.sql("select name from `tabSingles` where doctype=%s for update", common.THEME)
+	frappe.db.sql("select field from `tabSingles` where doctype=%s for update", common.THEME)  # serialise theme publishes
 	tokens = {k: (tokens.get(k) or "") for k in common.THEME_TOKENS}
 	sha = common.theme_hash(tokens, global_css)
 	v = frappe.get_doc({
