@@ -117,36 +117,110 @@ def _css_safe(v: str) -> str:
 
 
 def desk_css(tokens: dict) -> str:
-	"""The site theme mapped onto Frappe Desk's own CSS variables (light mode only), so the Desk
-	matches the UI screens: teal top bar and primary buttons, theme font, radius and page colour."""
+	"""The site theme for all of Frappe Desk (light mode): Frappe's own colour, font and radius variables
+	are pointed at the theme, so lists, forms, reports, workspaces, sidebars and dialogs follow it, and a few
+	selectors add the mockup details (teal top bar, tinted table headers, active tab and menu item, pills).
+	Shades are derived from the primary colour with color-mix(), so any colour works."""
 	t = {k: _css_safe((tokens.get(k) or "").strip()) for k in THEME_TOKENS}
-	root = [":root {"]
-	for key, var in THEME_CSS_VARS.items():
-		if t.get(key):
-			root.append(f"  {var}: {t[key]};")
-	root.append("}")
-	light = []
-	if t["primary_color"]:
-		p = t["primary_color"]
-		light += [f"  --primary: {p};", f"  --primary-color: {p};", f"  --btn-primary: {p};", f"  --navbar-bg: {p};"]
-	if t["surface_color"]:
-		light.append(f"  --bg-color: {t['surface_color']};")
-	if t["text_color"]:
-		light.append(f"  --text-color: {t['text_color']};")
-	if t["font_family"]:
-		light.append(f"  --font-stack: {t['font_family']};")
-	if t["radius"]:
-		light += [f"  --border-radius: {t['radius']};", f"  --border-radius-md: {t['radius']};"]
+	root = [":root {"] + [f"  {var}: {t[key]};" for key, var in THEME_CSS_VARS.items() if t.get(key)] + ["}"]
 	css = "\n".join(root) + "\n"
-	if light:
-		css += '[data-theme="light"] {\n' + "\n".join(light) + "\n}\n"
-	if t["primary_color"]:
-		# White text and icons on the coloured top bar; the search box keeps its own colours.
-		css += ('[data-theme="light"] .navbar { border-bottom-color: transparent; }\n'
-			'[data-theme="light"] .navbar .navbar-brand, [data-theme="light"] .navbar .nav-link,\n'
-			'[data-theme="light"] .navbar .navbar-nav > li > a, [data-theme="light"] .navbar .btn-reset,\n'
-			'[data-theme="light"] .navbar .breadcrumb, [data-theme="light"] .navbar .breadcrumb a,\n'
-			'[data-theme="light"] .navbar .breadcrumb-item + .breadcrumb-item::before { color: #fff; }\n'
-			'[data-theme="light"] .navbar svg.icon { stroke: #fff; }\n'
-			'[data-theme="light"] .btn-primary, [data-theme="light"] .btn-primary:hover { color: #fff; }\n')
+	p, surface, text = t["primary_color"], t["surface_color"], t["text_color"]
+	LIGHT, DARK, ANY = 'html[data-theme="light"]', 'html[data-theme="dark"]', "html[data-theme]"
+
+	def block(sel, decls):
+		return (sel + " {\n" + "".join(f"  {d};\n" for d in decls) + "}\n") if decls else ""
+
+	common_v, light_v, dark_v = [], [], []
+	if p:
+		common_v += [f"--primary: {p}", f"--primary-color: {p}", f"--btn-primary: {p}", f"--border-primary: {p}",
+			f"--navbar-bg: {p}", "--focus-ring: 0 0 0 2px var(--bfx-tint-4)"]
+		for target, base, accent in ((light_v, "#ffffff", f"color-mix(in srgb, {p} 82%, #000000)"),
+				(dark_v, "#171717", f"color-mix(in srgb, {p} 55%, #ffffff)")):
+			mix = lambda pct, b=base: f"color-mix(in srgb, {p} {pct}%, {b})"
+			target += [f"--bfx-accent-text: {accent}", f"--bfx-primary-dark: color-mix(in srgb, {p} 82%, #000000)",
+				f"--bfx-tint-1: {mix(4)}", f"--bfx-tint-2: {mix(8)}", f"--bfx-tint-3: {mix(15)}", f"--bfx-tint-4: {mix(28)}",
+				f"--sidebar-select-color: {mix(15)}", f"--highlight-color: {mix(6)}", f"--subtle-accent: {mix(4)}",
+				f"--subtle-fg: {mix(8)}", f"--fg-hover-color: {mix(8)}"]
+		light_v += [f"--surface-sidebar: color-mix(in srgb, {p} 3%, #ffffff)", f"--desk-sidebar-bg: color-mix(in srgb, {p} 3%, #ffffff)"]
+	if surface:
+		light_v += [f"--bg-color: {surface}", "--fg-color: #ffffff", "--card-bg: #ffffff", "--modal-bg: #ffffff",
+			"--popover-bg: #ffffff"]
+	if text:
+		light_v += [f"--text-color: {text}", f"--heading-color: {text}"]
+	if t["font_family"]:
+		common_v.append(f"--font-stack: {t['font_family']}")
+	if t["radius"]:
+		r = t["radius"]
+		common_v += [f"--border-radius: {r}", f"--border-radius-md: {r}", f"--radius: {r}", f"--radius-md: {r}",
+			f"--border-radius-lg: calc({r} * 1.5)", f"--radius-lg: calc({r} * 1.5)"]
+	# html[data-theme] also matches "automatic" before desk.js resolves it, so the theme shows in every mode.
+	css += block(ANY, common_v) + block(LIGHT, light_v) + block(DARK, dark_v)
+	if t["font_family"]:
+		css += f"{ANY} body {{ font-family: var(--font-stack); }}\n"
+	if p:
+		css += DESK_RULES.replace("HTML", ANY) + PILL_RULES.replace("HTML", LIGHT)
 	return css
+
+
+# Component rules for Frappe Desk; "HTML" is replaced with the light-theme selector.
+DESK_RULES = """
+/* Top bar */
+HTML .navbar { background: var(--primary); border-bottom-color: transparent; }
+HTML .navbar .navbar-brand, HTML .navbar .nav-link, HTML .navbar .navbar-nav > li > a, HTML .navbar .btn-reset,
+HTML .navbar .breadcrumb, HTML .navbar .breadcrumb a, HTML .navbar .breadcrumb-item + .breadcrumb-item::before { color: #fff; }
+HTML .navbar svg.icon { stroke: #fff; }
+HTML .navbar .search-bar .form-control { background: rgba(255,255,255,.95); color: var(--text-color); }
+
+/* Buttons, links, focus, checkboxes, progress */
+HTML .btn-primary, HTML .btn-primary:focus { background-color: var(--primary); border-color: var(--primary); color: #fff; }
+HTML .btn-primary:hover, HTML .btn-primary:active { background-color: var(--bfx-accent-text); border-color: var(--bfx-accent-text); color: #fff; }
+HTML .form-control:focus, HTML .input-with-feedback:focus, HTML select:focus { border-color: var(--primary); box-shadow: var(--focus-ring); }
+HTML input[type="checkbox"]:checked { background-color: var(--primary); border-color: var(--primary); }
+HTML .progress-bar { background-color: var(--primary); }
+HTML .page-container a.text-primary, HTML .ql-editor a, HTML .like-disabled-input a, HTML .control-value a { color: var(--primary); }
+
+/* Sidebars: active item in the theme colour */
+HTML .standard-sidebar-item.selected, HTML .desk-sidebar .standard-sidebar-item.selected { background: var(--bfx-tint-3); }
+HTML .standard-sidebar-item.selected .sidebar-item-label, HTML .standard-sidebar-item.selected .item-anchor,
+HTML .active-sidebar, HTML .active-sidebar .sidebar-item-label { color: var(--bfx-accent-text); font-weight: 600; }
+HTML .standard-sidebar-item.selected svg.icon, HTML .active-sidebar svg.icon { stroke: var(--bfx-accent-text); }
+
+/* List views */
+HTML .frappe-list .list-row-head, HTML .list-row-head { background: var(--bfx-tint-2); }
+HTML .list-row-head .list-row-col, HTML .list-row-head .list-subject { color: var(--text-muted); font-weight: 600; }
+HTML .list-row:hover, HTML .list-row-container:hover .list-row { background: var(--bfx-tint-1); }
+HTML .list-row .level-item.bold a, HTML .list-subject a.ellipsis:hover { color: var(--bfx-accent-text); }
+HTML .frappe-card, HTML .layout-main-section.frappe-card { border-radius: var(--border-radius-lg); }
+
+/* Forms: tabs, section heads, active tab underline */
+HTML .form-tabs-list .nav-link.active, HTML .form-tabs .nav-link.active, HTML .nav-tabs .nav-link.active {
+  color: var(--bfx-accent-text); border-bottom: 2px solid var(--primary); font-weight: 600; }
+HTML .form-section .section-head, HTML .form-section .section-head.collapsible { color: var(--bfx-accent-text); }
+HTML .form-dashboard-section .form-link-title { color: var(--text-muted); }
+
+/* Reports and data tables */
+HTML .dt-cell--header .dt-cell__content, HTML .dt-cell--header { background-color: var(--bfx-tint-2); font-weight: 600; }
+HTML .dt-row:hover .dt-cell, HTML .dt-row--highlight .dt-cell { background-color: var(--bfx-tint-1); }
+HTML .dt-cell--focus .dt-cell__content { outline: 2px solid var(--primary); }
+HTML .report-wrapper .table thead th, HTML .table thead th { background: var(--bfx-tint-2); }
+
+/* Workspaces */
+HTML .widget.shortcut-widget-box:hover, HTML .widget.links-widget-box:hover, HTML .widget.number-widget-box:hover { border-color: var(--primary); }
+HTML .widget .widget-head .widget-title, HTML .workspace-title { color: var(--text-color); }
+HTML .links-widget-box .link-item:hover { background: var(--bfx-tint-1); }
+
+/* Dialogs and dropdowns */
+HTML .modal-content { border-radius: var(--border-radius-lg); border-top: 4px solid var(--primary); }
+HTML .dropdown-item.active, HTML .dropdown-item:active { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
+HTML .awesomplete > ul > li[aria-selected="true"] { background: var(--bfx-tint-3); }
+
+"""
+
+# Status pills in the mockup colours, light mode only.
+PILL_RULES = """
+/* Status pills in the mockup colours (word plus colour) */
+HTML .indicator-pill.blue, HTML .indicator-pill-right.blue { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
+HTML .indicator-pill.orange, HTML .indicator-pill.yellow { background: #fff4dd; color: #8a5300; }
+HTML .indicator-pill.red { background: #fde4e4; color: #a3102f; }
+HTML .indicator-pill.green { background: #e3f4ec; color: #0a6b4d; }
+"""
