@@ -114,3 +114,39 @@ def theme_css(tokens: dict, global_css: str = "") -> str:
 def _css_safe(v: str) -> str:
 	# A token is a single value: no way to close the rule or open a new one.
 	return "".join(ch for ch in v if ch not in "{};<>\\")
+
+
+def desk_css(tokens: dict) -> str:
+	"""The site theme mapped onto Frappe Desk's own CSS variables (light mode only), so the Desk
+	matches the UI screens: teal top bar and primary buttons, theme font, radius and page colour."""
+	t = {k: _css_safe((tokens.get(k) or "").strip()) for k in THEME_TOKENS}
+	root = [":root {"]
+	for key, var in THEME_CSS_VARS.items():
+		if t.get(key):
+			root.append(f"  {var}: {t[key]};")
+	root.append("}")
+	light = []
+	if t["primary_color"]:
+		p = t["primary_color"]
+		light += [f"  --primary: {p};", f"  --primary-color: {p};", f"  --btn-primary: {p};", f"  --navbar-bg: {p};"]
+	if t["surface_color"]:
+		light.append(f"  --bg-color: {t['surface_color']};")
+	if t["text_color"]:
+		light.append(f"  --text-color: {t['text_color']};")
+	if t["font_family"]:
+		light.append(f"  --font-stack: {t['font_family']};")
+	if t["radius"]:
+		light += [f"  --border-radius: {t['radius']};", f"  --border-radius-md: {t['radius']};"]
+	css = "\n".join(root) + "\n"
+	if light:
+		css += '[data-theme="light"] {\n' + "\n".join(light) + "\n}\n"
+	if t["primary_color"]:
+		# White text and icons on the coloured top bar; the search box keeps its own colours.
+		css += ('[data-theme="light"] .navbar { border-bottom-color: transparent; }\n'
+			'[data-theme="light"] .navbar .navbar-brand, [data-theme="light"] .navbar .nav-link,\n'
+			'[data-theme="light"] .navbar .navbar-nav > li > a, [data-theme="light"] .navbar .btn-reset,\n'
+			'[data-theme="light"] .navbar .breadcrumb, [data-theme="light"] .navbar .breadcrumb a,\n'
+			'[data-theme="light"] .navbar .breadcrumb-item + .breadcrumb-item::before { color: #fff; }\n'
+			'[data-theme="light"] .navbar svg.icon { stroke: #fff; }\n'
+			'[data-theme="light"] .btn-primary, [data-theme="light"] .btn-primary:hover { color: #fff; }\n')
+	return css

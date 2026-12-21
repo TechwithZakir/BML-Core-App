@@ -339,3 +339,16 @@ def get_theme_version(version_no: int) -> dict:
 	if not v:
 		frappe.throw(_("Theme version not found"), frappe.DoesNotExistError)
 	return {"tokens": json.loads(v.theme_json or "{}"), "global_css": v.global_css or "", **_version_info(v)}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def desk_theme_css():
+	"""The live site theme as CSS for Frappe Desk (hooks.app_include_css). Revalidated on every load,
+	so a newly published theme shows on the next page refresh."""
+	from werkzeug.wrappers import Response
+
+	v = versions.live_theme_version()
+	css = common.desk_css(json.loads(v.theme_json or "{}")) if v else ""
+	resp = Response(f"/* UI Theme v{v.version_no if v else 0} */\n" + css, mimetype="text/css")
+	resp.headers["Cache-Control"] = "no-cache"
+	return resp

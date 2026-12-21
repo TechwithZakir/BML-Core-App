@@ -14,6 +14,9 @@ ui_screens = ["butterfly_core/ui/screens"]
 # Full-screen web app: /ui opens home, /ui/<screen> opens a screen (www/ui.py).
 website_route_rules = [{"from_route": "/ui/<path:screen>", "to_route": "ui"}]
 
+# The site UI Theme also styles Frappe Desk (served from the live theme version).
+app_include_css = ["/api/method/butterfly_core.ui.api.desk_theme_css"]
+
 after_migrate = ["butterfly_core.audit.triggers.install", "butterfly_core.ui.sync.after_migrate"]
 
 scheduler_events = {

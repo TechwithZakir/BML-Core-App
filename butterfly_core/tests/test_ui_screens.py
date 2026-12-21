@@ -348,3 +348,13 @@ class TestUIScreens(IntegrationTestCase):
 			from butterfly_core.audit import nightly
 
 			self.assertTrue(any(self.name in f for f in nightly.drift()))
+
+	def test_12_desk_css_maps_the_live_theme_onto_frappe_variables(self):
+		self.fresh_theme(self._testMethodName)
+		r = api.desk_theme_css()
+		css = r.get_data(as_text=True)
+		self.assertEqual(r.mimetype, "text/css")
+		self.assertIn("--primary: #123456;", css)
+		self.assertIn("--navbar-bg: #123456;", css)
+		self.assertIn("--font-stack: Inter, sans-serif;", css)
+		self.assertIn('[data-theme="light"]', css)
