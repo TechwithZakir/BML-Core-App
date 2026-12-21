@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "primary_color",
+  "secondary_color",
+  "surface_color",
+  "text_color",
+  "column_break_tokens",
+  "font_family",
+  "radius",
+  "spacing",
+  "logo",
+  "css_section",
+  "global_css",
+  "status_section",
+  "live_version",
+  "override",
+  "code_newer",
+  "column_break_status",
+  "draft_dirty",
+  "last_edited_by",
+  "code_hash",
+  "site_role"
+ ],
+ "fields": [
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary colour"
+  },
+  {
+   "fieldname": "secondary_color",
+   "fieldtype": "Color",
+   "label": "Secondary colour"
+  },
+  {
+   "fieldname": "surface_color",
+   "fieldtype": "Color",
+   "label": "Surface colour"
+  },
+  {
+   "fieldname": "text_color",
+   "fieldtype": "Color",
+   "label": "Text colour"
+  },
+  {
+   "fieldname": "column_break_tokens",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "font_family",
+   "fieldtype": "Data",
+   "label": "Font family"
+  },
+  {
+   "fieldname": "radius",
+   "fieldtype": "Data",
+   "label": "Corner radius",
+   "description": "CSS length, e.g. 8px"
+  },
+  {
+   "fieldname": "spacing",
+   "fieldtype": "Data",
+   "label": "Spacing unit",
+   "description": "CSS length, e.g. 8px"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Data",
+   "label": "Logo URL"
+  },
+  {
+   "fieldname": "css_section",
+   "fieldtype": "Section Break",
+   "label": "Global CSS"
+  },
+  {
+   "fieldname": "global_css",
+   "fieldtype": "Code",
+   "label": "Global CSS",
+   "options": "CSS"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "live_version",
+   "fieldtype": "Int",
+   "label": "Live version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "override",
+   "fieldtype": "Check",
+   "label": "Live version is an override",
+   "read_only": 1
+  },
+  {
+   "fieldname": "code_newer",
+   "fieldtype": "Check",
+   "label": "Code is newer than the override",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "draft_dirty",
+   "fieldtype": "Check",
+   "label": "Draft differs from live",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_edited_by",
+   "fieldtype": "Link",
+   "label": "Last edited by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "code_hash",
+   "fieldtype": "Data",
+   "label": "Code hash",
+   "read_only": 1,
+   "length": 64
+  },
+  {
+   "fieldname": "site_role",
+   "fieldtype": "Data",
+   "label": "Theme folder (site role)",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-21 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Butterfly Core",
+ "name": "UI Theme",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "report": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "UI Admin",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "report": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "UI Publisher",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "report": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}

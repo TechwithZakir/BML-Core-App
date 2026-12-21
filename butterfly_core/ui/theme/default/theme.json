@@ -1,0 +1,10 @@
+{
+ "primary_color": "#0f766e",
+ "secondary_color": "#e8a33d",
+ "surface_color": "#f4f6f6",
+ "text_color": "#1f2933",
+ "font_family": "Inter, \"Noto Sans Bengali\", system-ui, sans-serif",
+ "radius": "8px",
+ "spacing": "8px",
+ "logo": ""
+}

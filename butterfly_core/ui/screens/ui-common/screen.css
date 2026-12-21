@@ -1,0 +1,25 @@
+/* ui-common: base styles every screen can use. Colours, font, radius and spacing come from the site theme. */
+.ui-screen { font-family: var(--ui-font, inherit); color: var(--ui-text, inherit); }
+.ui-card { background: #fff; border: 1px solid #e4e7eb; border-radius: var(--ui-radius, 8px); padding: calc(var(--ui-space, 8px) * 2); }
+.ui-btn { border: 1px solid #cbd2d9; background: #fff; color: var(--ui-text, #1f2933); border-radius: var(--ui-radius, 8px);
+  padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
+.ui-btn:focus-visible, .ui-lang:focus-visible { outline: 3px solid var(--ui-secondary, #e8a33d); outline-offset: 2px; }
+.ui-btn-primary { background: var(--ui-primary, #0f766e); border-color: var(--ui-primary, #0f766e); color: #fff; }
+.ui-btn-danger { color: #b3123a; border-color: #e7a1b1; }
+.ui-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.ui-badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: #eef1f4; color: #3e4c59; }
+.ui-badge-green { background: #e3f4ec; color: #0a6b4d; }
+.ui-badge-amber { background: #fff3dc; color: #8a5300; }
+.ui-badge-red { background: #fde8ec; color: #a3102f; }
+.ui-badge-blue { background: #e6f1fa; color: #0b4f80; }
+.ui-muted { color: #616e7c; font-size: 13px; }
+.ui-topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: var(--ui-primary, #0f766e); color: #fff; }
+.ui-topbar-title { flex: 1; font-size: 17px; }
+.ui-logo { width: 30px; height: 30px; border-radius: 6px; background: var(--ui-logo, none) center / contain no-repeat, rgba(255,255,255,.15); }
+.ui-lang { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 16px; padding: 4px 12px; font: inherit; cursor: pointer; }
+.ui-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1f2933; color: #fff; padding: 10px 16px;
+  border-radius: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+.ui-toast.on { opacity: 1; }
+.ui-toast-error { background: #a3102f; }
+body.ui-fullpage .layout-main-section-wrapper, body.ui-fullpage .layout-main { width: 100%; max-width: 100%; flex: 1 1 100%; }

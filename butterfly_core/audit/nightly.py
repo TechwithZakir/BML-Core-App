@@ -32,4 +32,9 @@ def drift() -> list[str]:
 			found.append("System Settings unreadable")
 		if frappe.conf.get("server_script_enabled"):
 			found.append("server_script_enabled is on")
+	from butterfly_core.ui import common as ui_common, drift as ui_drift
+
+	if frappe.conf.get("production_locked") or ui_common.is_locked():
+		# Screens and the theme must equal the released files (SDD section 9, sandbox to production).
+		found.extend(ui_drift.check())
 	return found

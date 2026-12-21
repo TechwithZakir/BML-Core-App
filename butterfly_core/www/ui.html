@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Butterfly</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 15px/1.45 var(--ui-font, "Inter", "Noto Sans Bengali", system-ui, sans-serif);
+    color: var(--ui-text, #1f2933); background: var(--ui-surface, #f4f6f6); }
+  #ui-main { min-height: 100vh; }
+  .ui-loading { padding: 32px; color: #52606d; }
+</style>
+</head>
+<body class="ui-web">
+<div id="ui-wrapper"><main id="ui-main"><div class="ui-loading">Loading… / লোড হচ্ছে…</div></main></div>
+<script>
+window.csrf_token = "{{ csrf_token }}";
+window.ui_boot = {{ ui_boot }};
+</script>
+<script>
+{% include "butterfly_core/ui/loader/ui_engine.js" %}
+</script>
+<script>
+(async function () {
+  const E = window.bfx_ui_engine, boot = window.ui_boot;
+  const wrapper = document.getElementById("ui-wrapper"), main = document.getElementById("ui-main");
+  // A light page object, the web counterpart of the Desk app page.
+  const page = {
+    wrapper, main, body: main,
+    set_title(t) { document.title = t; const h = document.querySelector("[data-ui-page-title]"); if (h) h.textContent = t; },
+    set_primary_action(label, fn) {
+      let b = document.querySelector("[data-ui-primary]");
+      if (!b) { b = document.createElement("button"); b.className = "ui-btn ui-btn-primary"; b.setAttribute("data-ui-primary", ""); (document.querySelector("[data-ui-actions]") || wrapper).appendChild(b); }
+      b.textContent = label; b.onclick = fn; return b;
+    },
+  };
+  // Theme preview from the ui-theme editor (same origin only): replace the theme CSS live.
+  window.addEventListener("message", (ev) => {
+    if (ev.origin !== location.origin || !ev.data || ev.data.type !== "bfx-ui-theme-preview") return;
+    E.add_style("data-ui-theme", "preview", ev.data.css || "");
+  });
+  await E.load_common({ host: "web", lang: boot.lang, user: boot.user, full_name: boot.full_name, theme_draft: boot.theme_draft });
+  main.innerHTML = "";
+  await E.mount({ wrapper, main, page, screen: boot.screen, host: "web", draft: boot.draft, set_title: page.set_title });
+})();
+</script>
+</body>
+</html>

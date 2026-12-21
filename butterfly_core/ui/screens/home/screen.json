@@ -1,0 +1,13 @@
+{
+ "title": "Home",
+ "title_bn": "হোম",
+ "host": "both",
+ "roles": ["All"],
+ "config": {
+  "tile": {"hidden": true},
+  "labels_en": {"heading": "Your screens", "empty": "No screens are set up for your roles yet.", "desk_only": "Opens in the desk"},
+  "labels_bn": {"heading": "আপনার স্ক্রিন", "empty": "আপনার ভূমিকার জন্য এখনও কোনো স্ক্রিন নেই।", "desk_only": "ডেস্কে খুলবে"},
+  "badge_timeout_ms": 3000,
+  "external_tiles": []
+ }
+}

@@ -1,0 +1,219 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "screen_name",
+  "title",
+  "title_bn",
+  "owner_app",
+  "column_break_meta",
+  "host",
+  "enabled",
+  "sandbox_only",
+  "roles",
+  "draft_section",
+  "template_html",
+  "script",
+  "style",
+  "config_json",
+  "status_section",
+  "live_version",
+  "override",
+  "code_newer",
+  "column_break_status",
+  "draft_dirty",
+  "last_edited_by",
+  "code_hash"
+ ],
+ "fields": [
+  {
+   "fieldname": "screen_name",
+   "fieldtype": "Data",
+   "label": "Screen name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "Slug used in the address: /desk/ui/<screen_name> and /ui/<screen_name>"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "title_bn",
+   "fieldtype": "Data",
+   "label": "Title (Bangla)"
+  },
+  {
+   "fieldname": "owner_app",
+   "fieldtype": "Data",
+   "label": "Owner app",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "host",
+   "fieldtype": "Select",
+   "label": "Host",
+   "options": "both\ndesk\nweb",
+   "default": "both"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sandbox_only",
+   "fieldtype": "Check",
+   "label": "Sandbox only",
+   "read_only": 1,
+   "description": "Not available when site_config ui_edit_mode is locked (production)"
+  },
+  {
+   "fieldname": "roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Roles",
+   "options": "UI Screen Role"
+  },
+  {
+   "fieldname": "draft_section",
+   "fieldtype": "Section Break",
+   "label": "Draft (working copy)"
+  },
+  {
+   "fieldname": "template_html",
+   "fieldtype": "Code",
+   "label": "Template HTML",
+   "options": "HTML"
+  },
+  {
+   "fieldname": "script",
+   "fieldtype": "Code",
+   "label": "Script",
+   "options": "JS"
+  },
+  {
+   "fieldname": "style",
+   "fieldtype": "Code",
+   "label": "Style",
+   "options": "CSS"
+  },
+  {
+   "fieldname": "config_json",
+   "fieldtype": "JSON",
+   "label": "Config JSON"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "live_version",
+   "fieldtype": "Int",
+   "label": "Live version",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "override",
+   "fieldtype": "Check",
+   "label": "Live version is an override",
+   "read_only": 1
+  },
+  {
+   "fieldname": "code_newer",
+   "fieldtype": "Check",
+   "label": "Code is newer than the override",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "draft_dirty",
+   "fieldtype": "Check",
+   "label": "Draft differs from live",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_edited_by",
+   "fieldtype": "Link",
+   "label": "Last edited by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "code_hash",
+   "fieldtype": "Data",
+   "label": "Code hash",
+   "read_only": 1,
+   "length": 64,
+   "description": "sha256 of the shipped files"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-21 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Butterfly Core",
+ "name": "UI Screen",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "report": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "UI Admin",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "report": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "UI Publisher",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "report": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:screen_name",
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "track_changes": 1
+}

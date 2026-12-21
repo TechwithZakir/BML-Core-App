@@ -1,0 +1,25 @@
+{
+ "title": "Site theme",
+ "title_bn": "সাইট থিম",
+ "host": "desk",
+ "sandbox_only": true,
+ "roles": ["UI Admin", "UI Publisher"],
+ "config": {
+  "tile": {"group": "Admin", "icon": "palette", "order": 20},
+  "sample_screens": ["home"],
+  "labels_en": {
+   "save": "Save draft", "publish": "Publish", "reset": "Reset to code", "revert": "Revert", "history": "History",
+   "preview": "Preview", "sample": "Sample screen", "change_note": "Change note", "tokens": "Colours and type",
+   "global_css": "Global CSS", "four_eyes": "You edited this draft. Another UI Publisher must publish it.",
+   "primary_color": "Primary colour", "secondary_color": "Secondary colour", "surface_color": "Surface colour",
+   "text_color": "Text colour", "font_family": "Font family", "radius": "Corner radius", "spacing": "Spacing unit", "logo": "Logo URL"
+  },
+  "labels_bn": {
+   "save": "খসড়া সংরক্ষণ", "publish": "প্রকাশ", "reset": "কোডে ফেরা", "revert": "আগের সংস্করণে ফেরা", "history": "ইতিহাস",
+   "preview": "প্রিভিউ", "sample": "নমুনা স্ক্রিন", "change_note": "পরিবর্তনের নোট", "tokens": "রং ও অক্ষর",
+   "global_css": "গ্লোবাল সিএসএস", "four_eyes": "আপনি এই খসড়া সম্পাদনা করেছেন। অন্য একজন ইউআই প্রকাশক এটি প্রকাশ করবেন।",
+   "primary_color": "প্রধান রং", "secondary_color": "দ্বিতীয় রং", "surface_color": "পটভূমির রং",
+   "text_color": "লেখার রং", "font_family": "ফন্ট", "radius": "কোণের বক্রতা", "spacing": "ফাঁকের একক", "logo": "লোগোর ঠিকানা"
+  }
+ }
+}

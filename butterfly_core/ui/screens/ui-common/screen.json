@@ -1,0 +1,25 @@
+{
+ "title": "UI common",
+ "title_bn": "ইউআই কমন",
+ "host": "both",
+ "roles": ["All"],
+ "config": {
+  "tile": {"hidden": true},
+  "labels_en": {
+   "screen_unavailable": "Screen unavailable",
+   "screen_unavailable_help": "It doesn't exist, is disabled, or your role can't open it.",
+   "home": "Home",
+   "sign_out": "Sign out",
+   "language": "বাংলা",
+   "error": "Something went wrong"
+  },
+  "labels_bn": {
+   "screen_unavailable": "স্ক্রিনটি পাওয়া যাচ্ছে না",
+   "screen_unavailable_help": "এটি নেই, বন্ধ আছে, অথবা আপনার ভূমিকায় এটি খোলা যায় না।",
+   "home": "হোম",
+   "sign_out": "সাইন আউট",
+   "language": "English",
+   "error": "কিছু একটা ভুল হয়েছে"
+  }
+ }
+}

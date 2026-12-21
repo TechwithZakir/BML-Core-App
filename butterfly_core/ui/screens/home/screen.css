@@ -1,0 +1,9 @@
+.ui-home { padding: calc(var(--ui-space, 8px) * 2); max-width: 1100px; margin: 0 auto; }
+.ui-home-heading { font-size: 20px; margin: 4px 0 16px; }
+.ui-home-group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #616e7c; margin: 18px 0 8px; }
+.ui-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ui-tile { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; min-height: 96px; }
+.ui-tile:hover, .ui-tile:focus-visible { border-color: var(--ui-primary, #0f766e); text-decoration: none; }
+.ui-tile-icon { color: var(--ui-primary, #0f766e); }
+.ui-tile-title { font-weight: 600; }
+@media (max-width: 480px) { .ui-tiles { grid-template-columns: 1fr 1fr; } }

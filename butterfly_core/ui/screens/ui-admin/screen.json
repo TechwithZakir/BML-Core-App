@@ -1,0 +1,24 @@
+{
+ "title": "UI screens",
+ "title_bn": "ইউআই স্ক্রিন",
+ "host": "desk",
+ "sandbox_only": true,
+ "roles": ["UI Admin", "UI Publisher"],
+ "config": {
+  "tile": {"group": "Admin", "icon": "edit", "order": 10},
+  "labels_en": {
+   "screens": "Screens", "save": "Save draft", "preview": "Refresh preview", "publish": "Publish", "revert": "Revert",
+   "reset": "Reset to code", "history": "History", "live": "live", "draft": "draft", "override": "override",
+   "code_newer": "code is newer", "change_note": "Change note", "nothing": "Pick a screen on the left.",
+   "four_eyes": "You edited this draft. Another UI Publisher must publish it.", "diff": "Compare",
+   "with_draft": "with draft", "with_live": "with live", "same": "No differences.", "theme": "Theme"
+  },
+  "labels_bn": {
+   "screens": "স্ক্রিন", "save": "খসড়া সংরক্ষণ", "preview": "প্রিভিউ রিফ্রেশ", "publish": "প্রকাশ", "revert": "আগের সংস্করণে ফেরা",
+   "reset": "কোডে ফেরা", "history": "ইতিহাস", "live": "লাইভ", "draft": "খসড়া", "override": "ওভাররাইড",
+   "code_newer": "কোড নতুন", "change_note": "পরিবর্তনের নোট", "nothing": "বাঁ দিক থেকে একটি স্ক্রিন বেছে নিন।",
+   "four_eyes": "আপনি এই খসড়া সম্পাদনা করেছেন। অন্য একজন ইউআই প্রকাশক এটি প্রকাশ করবেন।", "diff": "তুলনা",
+   "with_draft": "খসড়ার সাথে", "with_live": "লাইভের সাথে", "same": "কোনো পার্থক্য নেই।", "theme": "থিম"
+  }
+ }
+}

@@ -1,0 +1,3 @@
+/* Site-wide CSS for every UI screen. Edit it on the ui-theme screen in the sandbox, then export-ui-theme. */
+body.ui-web { background: var(--ui-surface); color: var(--ui-text); font-family: var(--ui-font); }
+.ui-screen a { color: var(--ui-primary); }

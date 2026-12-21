@@ -1,0 +1,35 @@
+<div class="uia">
+  <aside class="uia-list">
+    <div class="uia-list-head"><b data-t="screens"></b> <a class="uia-theme-link" href="/desk/ui/ui-theme" data-t="theme"></a></div>
+    <input type="search" class="form-control input-sm uia-filter" placeholder="Filter" aria-label="Filter screens">
+    <ul class="uia-screens" role="listbox" aria-label="Screens"></ul>
+  </aside>
+  <section class="uia-main">
+    <div class="uia-empty ui-muted" data-t="nothing"></div>
+    <div class="uia-editor" hidden>
+      <div class="uia-head">
+        <div><h3 class="uia-title"></h3><div class="uia-status"></div></div>
+        <div class="uia-actions">
+          <button class="ui-btn" data-act="save"></button>
+          <button class="ui-btn ui-btn-primary" data-act="publish"></button>
+          <button class="ui-btn" data-act="reset"></button>
+          <button class="ui-btn" data-act="history"></button>
+        </div>
+      </div>
+      <div class="uia-tabs" role="tablist">
+        <button role="tab" data-tab="html" class="on">HTML</button>
+        <button role="tab" data-tab="script">Script</button>
+        <button role="tab" data-tab="style">Style</button>
+        <button role="tab" data-tab="config">Config</button>
+      </div>
+      <div class="uia-code" data-pane="html"></div>
+      <div class="uia-code" data-pane="script" hidden></div>
+      <div class="uia-code" data-pane="style" hidden></div>
+      <div class="uia-code" data-pane="config" hidden></div>
+      <div class="uia-history" hidden></div>
+      <div class="uia-preview-head"><b>Preview</b> <span class="ui-muted">/ui/<span class="uia-pv-name"></span>?draft=1</span>
+        <button class="ui-btn" data-act="preview"></button></div>
+      <iframe class="uia-preview" title="Preview of the draft"></iframe>
+    </div>
+  </section>
+</div>

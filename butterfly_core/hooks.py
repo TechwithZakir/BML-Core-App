@@ -1,14 +1,20 @@
 app_name = "butterfly_core"
 app_title = "Butterfly Core"
 app_publisher = "Butterfly Group"
-app_description = "Insert-only audit records, hash chain, locked copy and replay for Butterfly Frappe apps"
+app_description = "Shared foundations for Butterfly Frappe apps: audit chain, UI template engine and theme"
 app_email = "dev@butterfly.example"
 app_license = "Proprietary"
 
 # Every app lists its insert-only DocTypes here; butterfly_core installs the triggers.
-insert_only_doctypes = []
+insert_only_doctypes = ["UI Screen Version", "UI Theme Version"]
 
-after_migrate = ["butterfly_core.audit.triggers.install"]
+# UI template system (SDD section 9): screen folders this app ships; every app may declare its own.
+ui_screens = ["butterfly_core/ui/screens"]
+
+# Full-screen web app: /ui opens home, /ui/<screen> opens a screen (www/ui.py).
+website_route_rules = [{"from_route": "/ui/<path:screen>", "to_route": "ui"}]
+
+after_migrate = ["butterfly_core.audit.triggers.install", "butterfly_core.ui.sync.after_migrate"]
 
 scheduler_events = {
 	"cron": {
