@@ -142,10 +142,10 @@ def desk_css(tokens: dict) -> str:
 				f"--bfx-tint-1: {mix(4)}", f"--bfx-tint-2: {mix(8)}", f"--bfx-tint-3: {mix(15)}", f"--bfx-tint-4: {mix(28)}",
 				f"--sidebar-select-color: {mix(15)}", f"--highlight-color: {mix(6)}", f"--subtle-accent: {mix(4)}",
 				f"--subtle-fg: {mix(8)}", f"--fg-hover-color: {mix(8)}"]
-		light_v += [f"--surface-sidebar: color-mix(in srgb, {p} 3%, #ffffff)", f"--desk-sidebar-bg: color-mix(in srgb, {p} 3%, #ffffff)"]
+		light_v += ["--control-bg: #ffffff", f"--surface-sidebar: color-mix(in srgb, {p} 3%, #ffffff)", f"--desk-sidebar-bg: color-mix(in srgb, {p} 3%, #ffffff)"]
 	if surface:
 		light_v += [f"--bg-color: {surface}", "--fg-color: #ffffff", "--card-bg: #ffffff", "--modal-bg: #ffffff",
-			"--popover-bg: #ffffff", "--control-bg: #ffffff"]
+			"--popover-bg: #ffffff"]
 	if text:
 		light_v += [f"--text-color: {text}", f"--heading-color: {text}"]
 	if t["font_family"]:
