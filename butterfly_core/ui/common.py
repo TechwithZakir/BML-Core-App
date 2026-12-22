@@ -131,7 +131,7 @@ def _css_safe(v: str) -> str:
 def desk_css(tokens: dict) -> str:
 	"""The site theme for all of Frappe Desk (light mode): Frappe's own colour, font and radius variables
 	are pointed at the theme, so lists, forms, reports, workspaces, sidebars and dialogs follow it, and a few
-	selectors add the mockup details (teal top bar, tinted table headers, active tab and menu item, pills).
+	selectors add the concept details (white shell, soft tints of the theme colour, cards, pills).
 	Shades are derived from the primary colour with color-mix(), so any colour works."""
 	t = {k: _css_safe((tokens.get(k) or "").strip()) for k in THEME_TOKENS}
 	root = [":root {"] + [f"  {var}: {t[key]};" for key, var in THEME_CSS_VARS.items() if t.get(key)] + ["}"]
@@ -145,7 +145,7 @@ def desk_css(tokens: dict) -> str:
 	common_v, light_v, dark_v = [], [], []
 	if p:
 		common_v += [f"--primary: {p}", f"--primary-color: {p}", f"--btn-primary: {p}", f"--border-primary: {p}",
-			f"--navbar-bg: {p}", "--focus-ring: 0 0 0 2px var(--bfx-tint-4)"]
+			"--navbar-bg: #ffffff", "--focus-ring: 0 0 0 2px var(--bfx-tint-4)"]
 		for target, base, accent, line, strong in ((light_v, "#ffffff", f"color-mix(in srgb, {p} 82%, #000000)", "#e1e8e7", "#cfd9d8"),
 				(dark_v, "#171717", f"color-mix(in srgb, {p} 55%, #ffffff)", "#2e2e2e", "#3d3d3d")):
 			mix = lambda pct, b=base: f"color-mix(in srgb, {p} {pct}%, {b})"
@@ -178,11 +178,8 @@ def desk_css(tokens: dict) -> str:
 # Component rules for Frappe Desk; "HTML" is replaced with the light-theme selector.
 DESK_RULES = """
 /* Top bar */
-HTML .navbar { background: var(--primary); border-bottom-color: transparent; }
-HTML .navbar .navbar-brand, HTML .navbar .nav-link, HTML .navbar .navbar-nav > li > a, HTML .navbar .btn-reset,
-HTML .navbar .breadcrumb, HTML .navbar .breadcrumb a, HTML .navbar .breadcrumb-item + .breadcrumb-item::before { color: #fff; }
-HTML .navbar svg.icon { stroke: #fff; }
-HTML .navbar .search-bar .form-control { background: rgba(255,255,255,.95); color: var(--text-color); }
+HTML .navbar { background: #fff; border-bottom: 1px solid var(--bfx-line); }
+HTML .navbar .search-bar .form-control { background: #f5f7f6; border-radius: 10px; }
 
 /* Buttons, links, focus, checkboxes, progress */
 HTML .btn-primary, HTML .btn-primary:focus { background-color: var(--primary); border-color: var(--primary); color: #fff; }
@@ -223,23 +220,23 @@ HTML .widget .widget-head .widget-title, HTML .workspace-title { color: var(--te
 HTML .links-widget-box .link-item:hover { background: var(--bfx-tint-1); }
 
 /* Dialogs and dropdowns */
-HTML .modal-content { border-radius: var(--border-radius-lg); border-top: 4px solid var(--primary); }
+HTML .modal-content { border-radius: calc(var(--border-radius-lg) * 1.5); border: 1px solid var(--bfx-line); }
 HTML .dropdown-item.active, HTML .dropdown-item:active { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
 HTML .awesomplete > ul > li[aria-selected="true"] { background: var(--bfx-tint-3); }
 
-/* Frappe v16 shell: the left dock rail and the app launcher's top bar take the teal bar of the mockup */
-HTML .dock { background: var(--primary); --dock-ink: rgba(255,255,255,.82); --dock-ink-hover: #fff; --dock-ink-active: var(--primary); }
-HTML .dock .dock-logo, HTML .dock .dock-utilities:not(:empty) { border-bottom-color: rgba(255,255,255,.22); }
-HTML .dock .dock-item, HTML .dock .dock-utilities .dock-item { color: var(--dock-ink); }
-HTML .dock .dock-item:hover, HTML .dock .dock-utilities .dock-item:hover { background: rgba(255,255,255,.16); color: #fff; }
-HTML .dock .dock-item.active { background: #fff; color: var(--primary); }
-HTML .desktop-navbar { background: var(--primary); color: #fff; }
-HTML .desktop-navbar svg.icon { stroke: #fff; }
+/* Frappe v16 shell, as in the concepts: a white rail and top bar, the active item on a soft tint of the theme colour */
+HTML .dock { background: #fff; border-right: 1px solid var(--bfx-line); --dock-ink: var(--text-muted); --dock-ink-hover: var(--bfx-accent-text);
+  --dock-ink-active: var(--bfx-accent-text); }
+HTML .dock .dock-logo, HTML .dock .dock-utilities:not(:empty) { border-bottom-color: var(--bfx-line); }
+HTML .dock .dock-item, HTML .dock .dock-utilities .dock-item { color: var(--dock-ink); border-radius: 10px; }
+HTML .dock .dock-item:hover, HTML .dock .dock-utilities .dock-item:hover { background: var(--bfx-tint-2); color: var(--bfx-accent-text); }
+HTML .dock .dock-item.active { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
+HTML .desktop-navbar { background: #fff; color: var(--text-color); border-bottom: 1px solid var(--bfx-line); }
 HTML .desktop-navbar input, HTML .desktop-navbar .search-bar, HTML .desktop-navbar [class*="search"] { color: var(--text-color); }
 
-/* Frappe v16 page head: white bar with a theme underline and a theme-coloured title */
-HTML .page-head { background: var(--fg-color, #fff); border-bottom: 2px solid var(--primary); }
-HTML .page-head .page-title .title-text, HTML .page-head .page-title { color: var(--bfx-accent-text); font-weight: 600; }
+/* Frappe v16 page head: white, with a large dark title */
+HTML .page-head { background: var(--fg-color, #fff); border-bottom: 1px solid var(--bfx-line); }
+HTML .page-head .page-title .title-text, HTML .page-head .page-title { color: var(--text-color); font-weight: 700; font-size: 20px; }
 
 /* Frappe v16 buttons (es-button): solid buttons such as "Add User" or "Save" in the theme colour */
 HTML .es-button:not([data-theme]):not(.btn-danger) { --bt-solid-bg: var(--primary); --bt-solid-bg-hover: var(--bfx-primary-dark);
@@ -251,9 +248,11 @@ HTML .es-button.primary-action:hover { background: var(--bfx-primary-dark); }
    section, the tab bar, the side panel and the comments sit on it as white rounded cards. */
 HTML .std-form-layout > .form-layout > .form-page, HTML .form-layout > .form-page { background-color: transparent; box-shadow: none; }
 HTML .form-layout .form-section.card-section.visible-section { background: var(--fg-color); border: 1px solid var(--bfx-line);
-  border-radius: var(--border-radius-lg); margin: 12px 0; padding: 6px 20px 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
-HTML .form-layout .form-section .section-head { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--bfx-accent-text); padding: 12px 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--bfx-line); }
+  border-radius: calc(var(--border-radius-lg) * 1.5); margin: 14px 0; padding: 6px 22px 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+HTML .form-layout .form-section .section-head { font-size: 15px; font-weight: 700; color: var(--text-color); display: flex; align-items: center;
+  gap: 10px; padding: 14px 0 12px; margin-bottom: 8px; border-bottom: 1px solid var(--bfx-line); }
+HTML .form-layout .form-section .section-head::before { content: ""; width: 30px; height: 30px; flex: none; border-radius: 50%;
+  background: var(--bfx-tint-3) radial-gradient(circle, var(--primary) 0 4px, transparent 5px); }
 HTML .form-layout .form-section .section-head.collapsed { border-bottom-color: transparent; margin-bottom: 0; }
 HTML .form-tabs-list { border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); margin-top: 12px; padding: 0 12px; }
 HTML .form-tabs-list .form-tabs .nav-link { color: var(--text-muted); }
@@ -262,7 +261,7 @@ HTML .form-tabs-list .form-tabs .nav-link.active, HTML .form-tabs .nav-item .nav
 HTML .frappe-control .control-label, HTML .frappe-control .label-area { color: var(--text-color); font-weight: 500; }
 HTML .frappe-control .control-label.reqd::after { color: #c0392b; }
 HTML .form-layout .frappe-control .form-control, HTML .form-layout .frappe-control .awesomplete input,
-HTML .form-layout .frappe-control select.form-control { border: 1px solid var(--bfx-line-strong); }
+HTML .form-layout .frappe-control select.form-control { border: 1px solid var(--bfx-line-strong); border-radius: 10px; min-height: 38px; }
 HTML .form-layout .frappe-control .form-control:hover { border-color: var(--bfx-tint-4); }
 HTML .form-layout .frappe-control .form-control:focus { border-color: var(--primary); box-shadow: var(--focus-ring); }
 HTML .form-layout .frappe-control .like-disabled-input, HTML .form-layout .frappe-control .control-value.like-disabled-input {
@@ -298,58 +297,62 @@ HTML .es-badge[data-theme=green] { --c-fill: #e3f4ec; --c-fg: #0a6b4d; }
 """
 
 
-# The dashboard look for every DocType: the Desk script puts body.bfx-layout on every Desk page except the
+# The concept look (white shell, mint tints, KPI cards with trend lines, filter pills) for every DocType: the Desk script puts body.bfx-layout on every Desk page except the
 # list, report and form of DocTypes listed in the layout_exclude token (frappe.boot.bfx_layout.exclude).
 LAYOUT_RULES = """
-/* Sidebar: dark theme colour, active item in the secondary colour */
-HTML .body-sidebar { background: color-mix(in srgb, var(--primary) 72%, #000000); --sidebar-select-color: transparent; }
-HTML .body-sidebar .sidebar-header, HTML .body-sidebar .sidebar-header *, HTML .body-sidebar .item-anchor,
-HTML .body-sidebar .sidebar-item-label, HTML .body-sidebar .standard-sidebar-item, HTML .body-sidebar .section-break,
-HTML .body-sidebar .sidebar-footer, HTML .body-sidebar .sidebar-footer * { color: rgba(255,255,255,.86); }
-HTML .body-sidebar svg.icon, HTML .body-sidebar .icon { stroke: rgba(255,255,255,.86); --icon-stroke: rgba(255,255,255,.86); }
-HTML .body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover { background: rgba(255,255,255,.1); }
-HTML .body-sidebar .standard-sidebar-item.active-sidebar, HTML .body-sidebar .active-sidebar { background: var(--ui-secondary, #e8a33d); box-shadow: none; }
-HTML .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor, HTML .body-sidebar .active-sidebar .sidebar-item-label { color: #fff; font-weight: 600; }
-HTML .body-sidebar .standard-sidebar-item.active-sidebar svg.icon { stroke: #fff; }
+/* Sidebar: white, items in muted ink, the active item on a soft tint of the theme colour */
+HTML .body-sidebar { background: #fff; border-right: 1px solid var(--bfx-line); --sidebar-select-color: transparent; }
+HTML .body-sidebar .item-anchor, HTML .body-sidebar .sidebar-item-label, HTML .body-sidebar .standard-sidebar-item { color: #3b4754; }
+HTML .body-sidebar svg.icon, HTML .body-sidebar .icon { stroke: #5b6773; --icon-stroke: #5b6773; }
+HTML .body-sidebar .standard-sidebar-item { border-radius: 10px; }
+HTML .body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover { background: var(--bfx-tint-1); }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar, HTML .body-sidebar .active-sidebar { background: var(--bfx-tint-3); box-shadow: none; }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor, HTML .body-sidebar .active-sidebar .sidebar-item-label {
+  color: var(--bfx-accent-text); font-weight: 600; }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar svg.icon { stroke: var(--bfx-accent-text); }
 
-/* KPI cards above the list */
-HTML .bfx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
-HTML .bfx-kpi { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--bfx-line);
-  border-radius: var(--border-radius-lg); padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
-HTML .bfx-kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; }
-HTML .bfx-kpi-total .bfx-kpi-icon { background: #fff1e6; color: #d9661f; }
-HTML .bfx-kpi-good .bfx-kpi-icon { background: #e3f4ec; color: #0a6b4d; }
-HTML .bfx-kpi-wait .bfx-kpi-icon { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
-HTML .bfx-kpi-bad .bfx-kpi-icon { background: #fde4e4; color: #a3102f; }
-HTML .bfx-kpi-mine .bfx-kpi-icon { background: #eef0ff; color: #4a4fc4; }
-HTML .bfx-kpi-text { display: grid; gap: 2px; min-width: 0; }
-HTML .bfx-kpi-label { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-HTML .bfx-kpi-value { font-size: 24px; line-height: 1.1; font-weight: 700; color: var(--text-color); }
+/* KPI cards above the list: tinted round icon, big number, trend against last week, and a small trend line */
+HTML .bfx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 14px 0; }
+HTML .bfx-kpi { position: relative; display: flex; align-items: flex-start; gap: 14px; background: #fff; border: 1px solid var(--bfx-line);
+  border-radius: calc(var(--border-radius-lg) * 1.5); padding: 16px 18px 40px; box-shadow: 0 1px 2px rgba(16,24,40,.04); overflow: hidden; }
+HTML .bfx-kpi-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--bfx-tint-2); color: var(--bfx-accent-text); }
+HTML .bfx-kpi-bad .bfx-kpi-icon { background: #fdecec; color: #b42318; }
+HTML .bfx-kpi-wait .bfx-kpi-icon { background: #fff4e0; color: #b45309; }
+HTML .bfx-kpi-text { display: grid; gap: 3px; min-width: 0; position: relative; z-index: 1; }
+HTML .bfx-kpi-label { font-size: 13px; color: #3b4754; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+HTML .bfx-kpi-value { font-size: 26px; line-height: 1.15; font-weight: 700; color: var(--text-color); }
+HTML .bfx-kpi-trend { font-size: 12px; color: var(--text-muted); }
+HTML .bfx-kpi-trend b { color: var(--bfx-accent-text); font-weight: 600; }
+HTML .bfx-kpi-trend b.down { color: #b42318; }
+HTML .bfx-spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44px; color: var(--primary); }
 
-/* The list as a white card with a dark title bar */
-HTML .frappe-list { background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); overflow: hidden;
+/* Filter pills above the table: one per status, with its count */
+HTML .bfx-list-bar, HTML .bfx-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
+HTML .bfx-pills button { border: 1px solid var(--bfx-line-strong); background: #fff; color: #3b4754; border-radius: 999px;
+  padding: 6px 16px; font-size: 13px; line-height: 1.2; }
+HTML .bfx-pills button:hover { border-color: var(--primary); color: var(--bfx-accent-text); }
+HTML .bfx-pills button.on { background: var(--bfx-primary-dark); border-color: var(--bfx-primary-dark); color: #fff; font-weight: 600; }
+HTML .bfx-list-bar .bfx-list-report { margin-left: auto; font-size: 12px; color: var(--bfx-accent-text); }
+
+/* The list as a white rounded card: light header row, plain rows with fine lines, status pills */
+HTML .frappe-list { background: #fff; border: 1px solid var(--bfx-line); border-radius: calc(var(--border-radius-lg) * 1.5); overflow: hidden;
   box-shadow: 0 1px 2px rgba(16,24,40,.04); }
-HTML .bfx-list-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; font-weight: 600;
-  background: color-mix(in srgb, var(--primary) 72%, #000000); }
-HTML .bfx-list-title { display: inline-flex; align-items: center; gap: 8px; }
-HTML .bfx-list-count { font-weight: 400; opacity: .8; font-size: 12px; }
-HTML .bfx-list-report { margin-left: auto; color: #fff; font-size: 12px; opacity: .9; }
-HTML .bfx-list-report:hover { color: #fff; opacity: 1; text-decoration: none; }
-HTML .frappe-list .list-row-head { background: #fff; border-bottom: 1px solid var(--bfx-line); }
+HTML .frappe-list .list-row-head { background: #f5f7f6; border-bottom: 1px solid var(--bfx-line); }
 HTML .frappe-list .list-row-head .list-row-col, HTML .frappe-list .list-row-head .list-subject, HTML .frappe-list .list-row-head span {
-  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
-HTML .frappe-list .result .list-row-container:nth-child(even) .list-row { background: color-mix(in srgb, var(--primary) 3%, #ffffff); }
-HTML .frappe-list .result .list-row-container .list-row:hover { background: var(--bfx-tint-2); }
-HTML .frappe-list .list-row { border-bottom: 1px solid var(--bfx-line); }
-HTML .frappe-list .list-subject a, HTML .frappe-list .list-subject .bold a { color: var(--bfx-accent-text); font-weight: 600; }
-HTML .frappe-list .es-badge, HTML .frappe-list .indicator-pill { border-radius: 999px; font-weight: 600; }
+  font-size: 13px; font-weight: 600; color: #2f3b46; }
+HTML .frappe-list .result .list-row-container .list-row:hover { background: var(--bfx-tint-1); }
+HTML .frappe-list .list-row { border-bottom: 1px solid var(--bfx-line); min-height: 48px; }
+HTML .frappe-list .list-subject a, HTML .frappe-list .list-subject .bold a { color: var(--text-color); font-weight: 600; }
+HTML .frappe-list .list-subject a:hover { color: var(--bfx-accent-text); }
+HTML .frappe-list .es-badge, HTML .frappe-list .indicator-pill { border-radius: 999px; font-weight: 500; }
 HTML .frappe-list .list-paging-area { background: #fff; }
 HTML .frappe-list .progress { height: 6px; border-radius: 999px; background: var(--bfx-line); }
 /* Forms of chosen DocTypes, drawn in place at their own address */
-HTML .bfx-form-head { background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); padding: 16px 20px;
+HTML .bfx-form-head { background: #fff; border: 1px solid var(--bfx-line); border-radius: calc(var(--border-radius-lg) * 1.5); padding: 18px 22px;
   margin-top: 12px; display: grid; gap: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
 HTML .bfx-form-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-HTML .bfx-form-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-color); }
+HTML .bfx-form-title h3 { margin: 0; font-size: 22px; font-weight: 700; color: var(--text-color); }
 HTML .bfx-form-name { font-weight: 400; font-size: 13px; color: var(--text-muted); }
 HTML .bfx-dirty { font-size: 12px; color: #8a5300; }
 HTML .bfx-form-meta { font-size: 12px; color: var(--text-muted); }
@@ -359,6 +362,7 @@ HTML .bfx-steps > i.done { background: var(--primary); }
 HTML .bfx-steps > i.now { background: var(--ui-secondary, #e8a33d); }
 HTML .bfx-pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 HTML .bfx-pill-good { background: #e3f4ec; color: #0a6b4d; }
+HTML .bfx-pill::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
 HTML .bfx-pill-wait { background: #fff4dd; color: #8a5300; }
 HTML .bfx-pill-bad { background: #fde4e4; color: #a3102f; }
 HTML .bfx-form-actions { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 8px; margin: 12px 0 0;
@@ -369,13 +373,12 @@ HTML .bfx-spacer { flex: 1; }
 HTML .bfx-actions-note { font-size: 12px; color: var(--text-muted); }
 HTML .bfx-btn-danger { color: #b42318; border-color: #f1b5b5; }
 HTML .bfx-recent { background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: 14px; }
-HTML .bfx-recent-bar { padding: 9px 12px; color: #fff; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--primary) 72%, #000000); }
+HTML .bfx-recent-bar { padding: 12px 14px; color: var(--text-color); font-size: 14px; font-weight: 700; border-bottom: 1px solid var(--bfx-line); }
 HTML .bfx-recent ul { list-style: none; margin: 0; padding: 0; }
 HTML .bfx-recent li { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--bfx-line); }
-HTML .bfx-recent li:nth-child(even) { background: color-mix(in srgb, var(--primary) 3%, #ffffff); }
 HTML .bfx-recent li.on { background: var(--bfx-tint-3); box-shadow: inset 3px 0 0 var(--primary); }
 HTML .bfx-recent li a { flex: 1; min-width: 0; display: grid; color: var(--text-color); text-decoration: none; }
-HTML .bfx-recent li b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bfx-accent-text); }
+HTML .bfx-recent li b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-color); }
 HTML .bfx-recent li span { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 HTML .bfx-recent li .bfx-pill { font-size: 10px; padding: 1px 7px; color: inherit; }
 HTML .bfx-recent li .bfx-pill-good { color: #0a6b4d; } HTML .bfx-recent li .bfx-pill-wait { color: #8a5300; } HTML .bfx-recent li .bfx-pill-bad { color: #a3102f; }
@@ -388,6 +391,5 @@ HTML .form-layout .form-column.col-sm-12 > form > .frappe-control:is([data-field
   [data-fieldtype="Code"], [data-fieldtype="HTML Editor"], [data-fieldtype="HTML"], [data-fieldtype="Table MultiSelect"],
   [data-fieldtype="Heading"], [data-fieldtype="Attach Image"]) { grid-column: 1 / -1; }
 HTML .form-layout .form-grid .grid-heading-row { background: #f2f5f7; }
-HTML .form-layout .form-grid .grid-heading-row .static-area { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
-HTML .form-layout .form-grid .grid-body .rows .grid-row:nth-child(even) .data-row { background: color-mix(in srgb, var(--primary) 3%, #ffffff); }
+HTML .form-layout .form-grid .grid-heading-row .static-area { font-size: 13px; font-weight: 600; color: #2f3b46; }
 """

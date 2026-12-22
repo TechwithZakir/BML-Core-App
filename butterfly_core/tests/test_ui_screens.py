@@ -355,7 +355,7 @@ class TestUIScreens(IntegrationTestCase):
 		css = r.get_data(as_text=True)
 		self.assertEqual(r.mimetype, "text/css")
 		self.assertIn("--primary: #123456;", css)
-		self.assertIn("--navbar-bg: #123456;", css)
+		self.assertIn("--navbar-bg: #ffffff;", css)
 		self.assertIn("--font-stack: Inter, sans-serif;", css)
 		self.assertIn('[data-theme="light"]', css)
 		self.assertIn(".form-layout .form-section.card-section.visible-section", css)

@@ -36,45 +36,116 @@
 		return "wait";
 	}
 	const esc = (s) => frappe.utils.escape_html(String(s == null ? "" : s));
+	function spark(series) {
+		// A small filled trend line along the bottom of a KPI card; series is a count per day, oldest first.
+		if (!series || !series.length) return "";
+		const w = 200, h = 40, max = Math.max(1, ...series), step = w / Math.max(1, series.length - 1);
+		const pts = series.map((v, i) => [i * step, h - 4 - (v / max) * (h - 12)]);
+		const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+		return '<svg class="bfx-spark" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+			'<path d="' + line + " L" + w + " " + h + " L0 " + h + ' Z" fill="currentColor" opacity=".1"/>' +
+			'<path d="' + line + '" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7" vector-effect="non-scaling-stroke"/></svg>';
+	}
+	function trend(series) {
+		// This week's new records against last week's.
+		if (!series || series.length < 14) return "";
+		const sum = (a) => a.reduce((x, y) => x + y, 0);
+		const now = sum(series.slice(-7)), before = sum(series.slice(-14, -7));
+		if (!now && !before) return '<span class="bfx-kpi-trend">' + esc(__("No change this week")) + "</span>";
+		const pct = before ? Math.round(((now - before) / before) * 100) : 100;
+		return '<span class="bfx-kpi-trend"><b class="' + (pct < 0 ? "down" : "") + '">' + (pct < 0 ? "↓ " : "↑ ") + Math.abs(pct) + "%</b> " +
+			esc(__("vs last week")) + "</span>";
+	}
 	const card = (c) => '<div class="bfx-kpi bfx-kpi-' + c.kind + '"><span class="bfx-kpi-icon"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
 		ICON[c.kind] + '</svg></span><span class="bfx-kpi-text"><span class="bfx-kpi-label">' + esc(c.label) + '</span><b class="bfx-kpi-value">' +
-		esc(format_number(c.value, null, 0)) + "</b></span></div>";
+		esc(format_number(c.value, null, 0)) + "</b>" + trend(c.series) + "</span>" + spark(c.series) + "</div>";
+
+	// New records per day over the last 14 days, in total and by status (or docstatus): one query per list.
+	async function daily(dt, filters, key) {
+		const days = 14, start = frappe.datetime.add_days(frappe.datetime.get_today(), -(days - 1));
+		let rows = [];
+		try {
+			rows = await frappe.xcall("frappe.client.get_list", { doctype: dt, fields: ["creation"].concat(key ? [key] : []),
+				filters: filters.concat([["creation", ">=", start]]), limit_page_length: 2000, order_by: "creation asc" });
+		} catch (e) { rows = []; }
+		const idx = (d) => frappe.datetime.get_day_diff(String(d).slice(0, 10), start);
+		const out = { all: new Array(days).fill(0) };
+		rows.forEach((r) => {
+			const i = idx(r.creation);
+			if (i < 0 || i >= days) return;
+			out.all[i] += 1;
+			if (key) { const k = String(r[key]); (out[k] = out[k] || new Array(days).fill(0))[i] += 1; }
+		});
+		return out;
+	}
+
+	function status_field(meta) {
+		return meta.fields.find((f) => f.fieldname === "status" && f.fieldtype === "Select");
+	}
 
 	async function kpis(dt, filters) {
 		const meta = frappe.get_meta(dt) || { fields: [] };
 		const count = (extra) => frappe.xcall("frappe.client.get_count", { doctype: dt, filters: filters.concat(extra || []) }, "GET", { silent: true }).catch(() => 0);
-		const total = await count();
-		const cards = [{ label: __("Total {0}", [__(dt)]), value: total, kind: "total" }];
-		const status = meta.fields.find((f) => f.fieldname === "status" && f.fieldtype === "Select");
+		const status = status_field(meta);
+		const key = status ? "status" : meta.is_submittable ? "docstatus" : null;
+		const [total, series] = await Promise.all([count(), daily(dt, filters, key)]);
+		const cards = [{ label: __("Total {0}", [__(dt)]), value: total, kind: "total", series: series.all }];
+		const groups = [];
 		try {
 			if (status) {
 				// One count per status option (no SQL aggregates through the API); the three biggest are shown.
 				const options = String(status.options || "").split("\n").map((o) => o.trim()).filter(Boolean).slice(0, 12);
 				const counts = await Promise.all(options.map((o) => count([["status", "=", o]]).then((n) => ({ status: o, count: n }))));
+				counts.forEach((r) => groups.push({ label: r.status, filter: ["status", "=", r.status], count: r.count }));
 				counts.filter((r) => r.count).sort((a, b) => b.count - a.count).slice(0, 3)
-					.forEach((r) => cards.push({ label: __(r.status), value: r.count, kind: kind_of(r.status) }));
+					.forEach((r) => cards.push({ label: __(r.status), value: r.count, kind: kind_of(r.status), series: series[r.status] }));
 			} else if (meta.is_submittable) {
 				const [d, s, c] = await Promise.all([count([["docstatus", "=", 0]]), count([["docstatus", "=", 1]]), count([["docstatus", "=", 2]])]);
-				cards.push({ label: __("Draft"), value: d, kind: "wait" }, { label: __("Submitted"), value: s, kind: "good" }, { label: __("Cancelled"), value: c, kind: "bad" });
+				groups.push({ label: "Draft", filter: ["docstatus", "=", 0], count: d }, { label: "Submitted", filter: ["docstatus", "=", 1], count: s },
+					{ label: "Cancelled", filter: ["docstatus", "=", 2], count: c });
+				cards.push({ label: __("Draft"), value: d, kind: "wait", series: series["0"] }, { label: __("Submitted"), value: s, kind: "good", series: series["1"] },
+					{ label: __("Cancelled"), value: c, kind: "bad", series: series["2"] });
 			} else {
 				const week = frappe.datetime.add_days(frappe.datetime.get_today(), -7);
 				const [mine, recent] = await Promise.all([count([["owner", "=", frappe.session.user]]), count([["creation", ">=", week]])]);
-				cards.push({ label: __("Created by me"), value: mine, kind: "mine" }, { label: __("Added this week"), value: recent, kind: "good" });
+				cards.push({ label: __("Created by me"), value: mine, kind: "mine" }, { label: __("Added this week"), value: recent, kind: "good", series: series.all });
 			}
 		} catch (e) { console.warn("[bfx] list KPIs", e); }
-		return { total: total, cards: cards.slice(0, 4) };
+		return { total: total, cards: cards.slice(0, 4), groups: groups };
+	}
+
+	// The list's own filters, without the one a pill sets, so the counts stay those of the whole list.
+	function base_filters(dt) {
+		if (!(window.cur_list && cur_list.doctype === dt && cur_list.get_filters_for_args)) return [];
+		const meta = frappe.get_meta(dt) || { fields: [] };
+		const key = status_field(meta) ? "status" : meta.is_submittable ? "docstatus" : null;
+		return (cur_list.get_filters_for_args() || []).filter((f) => !(key && f[1] === key && f[2] === "="));
+	}
+	function active_pill(dt) {
+		if (!(window.cur_list && cur_list.doctype === dt && cur_list.get_filters_for_args)) return null;
+		const f = (cur_list.get_filters_for_args() || []).find((x) => (x[1] === "status" || x[1] === "docstatus") && x[2] === "=");
+		return f ? f[1] + "=" + f[3] : null;
+	}
+	async function pick(dt, filter) {
+		if (!(window.cur_list && cur_list.doctype === dt && cur_list.filter_area)) return;
+		const fa = cur_list.filter_area;
+		for (const key of ["status", "docstatus"]) { try { await fa.remove(key); } catch (e) { /* not set */ } }
+		if (filter) await fa.add([[dt, filter[0], filter[1], filter[2]]]);
 	}
 
 	let kpi_timer = null;
 	function refresh_kpis(dt, wrap, bar) {
 		clearTimeout(kpi_timer);
 		kpi_timer = setTimeout(async () => {
-			const filters = window.cur_list && cur_list.doctype === dt && cur_list.get_filters_for_args ? cur_list.get_filters_for_args() : [];
 			try {
-				const r = await kpis(dt, filters || []);
+				const r = await kpis(dt, base_filters(dt));
 				wrap.innerHTML = r.cards.map(card).join("");
-				const n = bar.querySelector(".bfx-list-count");
-				if (n) n.textContent = __("{0} records", [format_number(r.total, null, 0)]);
+				const on = active_pill(dt);
+				const pill = (label, n, key, f) => '<button type="button" class="' + (on === key ? "on" : "") + '" data-bfx-pill="' + esc(JSON.stringify(f)) + '">' +
+					esc(label) + " (" + format_number(n, null, 0) + ")</button>";
+				bar.innerHTML = pill(__("All"), r.total, null, null) +
+					r.groups.map((g) => pill(__(g.label), g.count, g.filter[0] + "=" + g.filter[2], g.filter)).join("") +
+					'<a class="bfx-list-report" href="/desk/' + frappe.router.slug(dt) + '/view/report">' + esc(__("Report view")) + " ›</a>";
 			} catch (e) { console.warn("[bfx] list KPIs", e); }
 		}, 250);
 	}
@@ -86,14 +157,15 @@
 		if (!list || !main) { if (tries < 30) setTimeout(() => decorate_list(dt, tries + 1), 150); return; }
 		let wrap = main.querySelector(":scope > .bfx-kpis");
 		if (!wrap) { wrap = document.createElement("div"); wrap.className = "bfx-kpis"; main.insertBefore(wrap, main.firstChild); }
-		let bar = list.querySelector(":scope > .bfx-list-bar");
+		let bar = main.querySelector(":scope > .bfx-list-bar");
 		if (!bar) {
 			bar = document.createElement("div");
 			bar.className = "bfx-list-bar";
-			bar.innerHTML = '<span class="bfx-list-title"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' + ICON.total + "</svg> " +
-				esc(__(dt)) + '</span><span class="bfx-list-count"></span><a class="bfx-list-report" href="/desk/' + frappe.router.slug(dt) + '/view/report">' +
-				esc(__("Report view")) + " ›</a>";
-			list.insertBefore(bar, list.firstChild);
+			bar.addEventListener("click", (ev) => {
+				const b = ev.target.closest("[data-bfx-pill]");
+				if (b) pick(dt, JSON.parse(b.dataset.bfxPill || "null"));
+			});
+			main.insertBefore(bar, wrap.nextSibling);
 		}
 		refresh_kpis(dt, wrap, bar);
 		const result = list.querySelector(".result");
