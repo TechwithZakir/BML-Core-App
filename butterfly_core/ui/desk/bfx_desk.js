@@ -423,7 +423,8 @@
 	async function start_pwa() {
 		head_tags();
 		const mfa = frappe.boot.bfx_mfa || {};
-		if (mfa.required && !mfa.enrolled)
+		// Only while two-factor is switched on in the UI Theme (it is off; passkeys with Entra ID come later).
+		if (mfa.site_on && mfa.required && !mfa.enrolled)
 			banner("mfa-" + frappe.session.user, (mfa.site_on ? __("Your role signs in with a code from an authenticator app. Set it up now.") : __("Two-factor sign-in is coming. Set up your authenticator app now so you're ready.")), __("Set up"), setup_authenticator);
 		if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
 		if (frappe.boot.bfx_pwa && frappe.boot.bfx_pwa.enabled === false) {
