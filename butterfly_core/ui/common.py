@@ -19,7 +19,8 @@ COMMON_SCREEN = "ui-common"
 HOME_SCREEN = "home"
 
 # Theme tokens stored on UI Theme and in theme.json, in this order.
-THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo", "layout_exclude")
+THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo", "layout_exclude",
+	"app_name", "app_short_name", "app_icon", "pwa_enabled", "push_enabled", "mfa_enabled", "mfa_roles")
 # CSS variable each token becomes in ui-common.
 THEME_CSS_VARS = {
 	"primary_color": "--ui-primary",
@@ -91,6 +92,15 @@ def screen_hash(template_html, script, style, config) -> str:
 def theme_tokens(source) -> dict:
 	get = source.get if hasattr(source, "get") else lambda k: getattr(source, k, None)
 	return {k: (get(k) or "") for k in THEME_TOKENS}
+
+
+def is_on(tokens: dict, key: str) -> bool:
+	"""On/Off tokens (app settings): anything but "On" is off."""
+	return str(tokens.get(key) or "").strip().lower() in ("on", "1", "yes", "true")
+
+
+def lines_of(tokens: dict, key: str) -> list[str]:
+	return [x.strip() for x in str(tokens.get(key) or "").replace(",", "\n").splitlines() if x.strip()]
 
 
 def layout_exclude(tokens: dict) -> list[str]:

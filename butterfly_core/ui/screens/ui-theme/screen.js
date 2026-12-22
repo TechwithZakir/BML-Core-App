@@ -6,6 +6,8 @@ const $root = $(root);
 const TOKENS = [
 	["primary_color", "Color"], ["secondary_color", "Color"], ["surface_color", "Color"], ["text_color", "Color"],
 	["font_family", "Data"], ["radius", "Data"], ["spacing", "Data"], ["logo", "Data"],
+	["app_name", "Data"], ["app_short_name", "Data"], ["app_icon", "Data"], ["pwa_enabled", "Select", "On\nOff"],
+	["push_enabled", "Select", "On\nOff"], ["mfa_enabled", "Select", "On\nOff"], ["mfa_roles", "Small Text"],
 ];
 const VARS = { primary_color: "--ui-primary", secondary_color: "--ui-secondary", surface_color: "--ui-surface",
 	text_color: "--ui-text", font_family: "--ui-font", radius: "--ui-radius", spacing: "--ui-space" };
@@ -14,10 +16,10 @@ const st = { controls: {}, info: null, layout: [] };
 $root.find("[data-t]").each(function () { this.textContent = ui.t(this.dataset.t); });
 $root.find("[data-act]").each(function () { this.textContent = ui.t(this.dataset.act); });
 
-TOKENS.forEach(([k, type]) => {
+TOKENS.forEach(([k, type, options]) => {
 	const wrap = $('<div class="uit-field"></div>').appendTo($root.find(".uit-tokens"));
 	st.controls[k] = frappe.ui.form.make_control({
-		parent: wrap, df: { fieldtype: type, fieldname: "uit_" + k, label: ui.t(k), change: () => push_preview() }, render_input: true,
+		parent: wrap, df: { fieldtype: type, options: options, fieldname: "uit_" + k, label: ui.t(k), change: () => push_preview() }, render_input: true,
 	});
 	st.controls[k].refresh();
 	$(st.controls[k].$input).on("input", () => push_preview());

@@ -359,7 +359,7 @@
 			document.head.appendChild(el);
 		};
 		const color = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#1d6b43";
-		add("link", { rel: "manifest", href: PWA + "manifest" });
+		if (!frappe.boot.bfx_pwa || frappe.boot.bfx_pwa.enabled !== false) add("link", { rel: "manifest", href: PWA + "manifest" });
 		add("meta", { name: "theme-color", content: color });
 		add("link", { rel: "apple-touch-icon", href: PWA + "icon?size=192" });
 		add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
@@ -424,13 +424,18 @@
 		head_tags();
 		const mfa = frappe.boot.bfx_mfa || {};
 		if (mfa.required && !mfa.enrolled)
-			banner("mfa-" + frappe.session.user, __("Your role signs in with a code from an authenticator app. Set it up now."), __("Set up"), setup_authenticator);
+			banner("mfa-" + frappe.session.user, (mfa.site_on ? __("Your role signs in with a code from an authenticator app. Set it up now.") : __("Two-factor sign-in is coming. Set up your authenticator app now so you're ready.")), __("Set up"), setup_authenticator);
 		if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+		if (frappe.boot.bfx_pwa && frappe.boot.bfx_pwa.enabled === false) {
+			// Installable app switched off in the UI Theme: remove the worker this browser may still have.
+			(await navigator.serviceWorker.getRegistrations()).forEach((r) => r.active && /butterfly_core\.ui\.pwa\.sw/.test(r.active.scriptURL) && r.unregister());
+			return;
+		}
 		try { await navigator.serviceWorker.register(PWA + "sw", { scope: "/" }); } catch (e) { return; }
 		window.addEventListener("beforeinstallprompt", (e) => {
 			e.preventDefault();
 			install_event = e;
-			banner("install", __("Install {0} on this device for quicker access.", [frappe.boot.sysdefaults && frappe.boot.sysdefaults.app_name || __("the app")]), __("Install"), async () => {
+			banner("install", __("Install {0} on this device for quicker access.", [__("the app")]), __("Install"), async () => {
 				install_event.prompt();
 				await install_event.userChoice;
 				install_event = null;

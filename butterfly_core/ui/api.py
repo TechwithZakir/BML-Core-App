@@ -377,6 +377,9 @@ def boot_session(bootinfo):
 		from butterfly_core.ui import mfa
 
 		bootinfo.bfx_mfa = mfa.status()
+		from butterfly_core.ui import pwa
+
+		bootinfo.bfx_pwa = {"enabled": pwa.enabled()}
 	except Exception:
 		frappe.log_error(title="butterfly_core: mfa boot")
 		bootinfo.bfx_mfa = {}

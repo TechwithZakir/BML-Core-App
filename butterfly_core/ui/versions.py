@@ -103,4 +103,8 @@ def publish_theme(tokens: dict, global_css: str, source: str, change_note: str =
 		values["code_newer"] = 0
 	for k, val in values.items():
 		frappe.db.set_single_value(common.THEME, k, val)
+	# Site settings that live in the theme (two-factor sign-in) follow the version that just went live.
+	from butterfly_core.ui import mfa
+
+	mfa.apply_from_theme(tokens)
 	return v

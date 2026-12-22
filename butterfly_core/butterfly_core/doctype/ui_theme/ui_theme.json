@@ -15,6 +15,15 @@
   "logo",
   "layout_section",
   "layout_exclude",
+  "app_section",
+  "app_name",
+  "app_short_name",
+  "app_icon",
+  "pwa_enabled",
+  "push_enabled",
+  "column_break_app",
+  "mfa_enabled",
+  "mfa_roles",
   "css_section",
   "global_css",
   "status_section",
@@ -84,6 +93,61 @@
    "fieldtype": "Small Text",
    "label": "DocTypes that keep the stock look",
    "description": "Every DocType gets the theme's form and list design at its own address, in its own app and module. List a DocType here (one per line) to keep Frappe's stock look for it."
+  },
+  {
+   "fieldname": "app_section",
+   "fieldtype": "Section Break",
+   "label": "Phone app and sign-in"
+  },
+  {
+   "fieldname": "app_name",
+   "fieldtype": "Data",
+   "label": "App name",
+   "description": "Name under the icon when the app is installed on a phone or computer."
+  },
+  {
+   "fieldname": "app_short_name",
+   "fieldtype": "Data",
+   "label": "Short name",
+   "description": "Up to 12 characters, for small screens."
+  },
+  {
+   "fieldname": "app_icon",
+   "fieldtype": "Data",
+   "label": "App icon URL",
+   "description": "A square PNG under /files/. Empty: the logo, or the app's initial on the primary colour."
+  },
+  {
+   "fieldname": "pwa_enabled",
+   "fieldtype": "Select",
+   "options": "On\nOff",
+   "default": "On",
+   "label": "Installable app"
+  },
+  {
+   "fieldname": "push_enabled",
+   "fieldtype": "Select",
+   "options": "On\nOff",
+   "default": "On",
+   "label": "Push notifications"
+  },
+  {
+   "fieldname": "column_break_app",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mfa_enabled",
+   "fieldtype": "Select",
+   "options": "On\nOff",
+   "default": "Off",
+   "label": "Two-factor sign-in",
+   "description": "A code from an authenticator app at every sign-in. Users set the app up from the Desk first."
+  },
+  {
+   "fieldname": "mfa_roles",
+   "fieldtype": "Small Text",
+   "label": "Roles that need two-factor",
+   "description": "One role per line. \"All\" means every user."
   },
   {
    "fieldname": "css_section",

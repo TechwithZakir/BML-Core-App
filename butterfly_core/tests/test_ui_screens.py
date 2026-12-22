@@ -419,3 +419,18 @@ class TestUIScreens(IntegrationTestCase):
 		r = mfa.setup()
 		self.assertTrue(r["qr_svg"] and r["secret"])
 		self.assertRaises(frappe.ValidationError, mfa.confirm, "000000x")
+
+	def test_17_app_settings_live_in_the_theme(self):
+		from butterfly_core.ui import common, mfa
+
+		self.assertTrue(common.is_on({"x": "On"}, "x"))
+		self.assertFalse(common.is_on({"x": "Off"}, "x"))
+		self.assertEqual(common.lines_of({"r": "All\nSystem Manager"}, "r"), ["All", "System Manager"])
+		for k in ("app_name", "pwa_enabled", "push_enabled", "mfa_enabled", "mfa_roles"):
+			self.assertIn(k, common.THEME_TOKENS)
+		before = frappe.db.get_single_value("System Settings", "enable_two_factor_auth")
+		try:
+			mfa.apply_from_theme({"mfa_enabled": "Off"})
+			self.assertEqual(frappe.db.get_single_value("System Settings", "enable_two_factor_auth"), 0)
+		finally:
+			frappe.db.set_single_value("System Settings", "enable_two_factor_auth", before)

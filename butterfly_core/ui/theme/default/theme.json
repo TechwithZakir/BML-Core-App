@@ -7,5 +7,12 @@
  "radius": "10px",
  "spacing": "8px",
  "logo": "",
- "layout_exclude": ""
+ "layout_exclude": "",
+ "app_name": "BML",
+ "app_short_name": "BML",
+ "app_icon": "",
+ "pwa_enabled": "On",
+ "push_enabled": "On",
+ "mfa_enabled": "Off",
+ "mfa_roles": "All"
 }

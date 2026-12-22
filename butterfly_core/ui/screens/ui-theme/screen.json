@@ -41,7 +41,14 @@
    "add_doctype": "Add",
    "pick_doctype": "Pick a DocType",
    "remove": "Remove",
-   "no_layout": "None: every DocType follows the theme."
+   "no_layout": "None: every DocType follows the theme.",
+   "app_name": "App name",
+   "app_short_name": "App short name",
+   "app_icon": "App icon URL",
+   "pwa_enabled": "Installable app",
+   "push_enabled": "Push notifications",
+   "mfa_enabled": "Two-factor sign-in",
+   "mfa_roles": "Roles that need two-factor (one per line; All = everyone)"
   },
   "labels_bn": {
    "save": "খসড়া সংরক্ষণ",
@@ -68,7 +75,14 @@
    "add_doctype": "যোগ",
    "pick_doctype": "একটি ডকটাইপ বেছে নিন",
    "remove": "সরান",
-   "no_layout": "কিছু নেই: সব ডকটাইপ থিম অনুসরণ করে।"
+   "no_layout": "কিছু নেই: সব ডকটাইপ থিম অনুসরণ করে।",
+   "app_name": "অ্যাপের নাম",
+   "app_short_name": "অ্যাপের ছোট নাম",
+   "app_icon": "অ্যাপ আইকনের URL",
+   "pwa_enabled": "ইনস্টলযোগ্য অ্যাপ",
+   "push_enabled": "পুশ নোটিফিকেশন",
+   "mfa_enabled": "দুই ধাপের সাইন-ইন",
+   "mfa_roles": "যেসব রোলে দুই ধাপের সাইন-ইন লাগবে"
   }
  }
 }

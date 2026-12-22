@@ -17,7 +17,7 @@ import frappe
 from frappe import _
 from frappe.utils import strip_html
 
-from butterfly_core.ui import versions
+from butterfly_core.ui import common, versions
 
 # Apps that get a shortcut on the app icon when they are installed on the site.
 SHORTCUTS = (("sommoti", "Sommoti", "/desk/sommoti"), ("nongor", "Nongor", "/desk/nongor"))
@@ -29,8 +29,15 @@ def _tokens() -> dict:
 	return json.loads(v.theme_json or "{}") if v else {}
 
 
-def _app_name() -> str:
-	return (frappe.db.get_single_value("Website Settings", "app_name") or "").strip() or "Butterfly"
+def _app_name(t: dict | None = None) -> str:
+	t = _tokens() if t is None else t
+	return (t.get("app_name") or "").strip() or "BML"
+
+
+def enabled(t: dict | None = None) -> bool:
+	"""UI Theme "Installable app" (default on when the theme has no value yet)."""
+	t = _tokens() if t is None else t
+	return not t.get("pwa_enabled") or common.is_on(t, "pwa_enabled")
 
 
 def _response(body, mimetype, cache="no-cache"):
@@ -45,14 +52,16 @@ def _response(body, mimetype, cache="no-cache"):
 def manifest():
 	"""The web app manifest: name, colours and icons from the live theme; opens the Desk full-screen."""
 	t = _tokens()
+	if not enabled(t):
+		raise frappe.DoesNotExistError
 	color = t.get("primary_color") or DEFAULT_COLOR
-	name = _app_name()
+	name = _app_name(t)
 	icon = "/api/method/butterfly_core.ui.pwa.icon?size="
 	installed = set(frappe.get_installed_apps())
 	data = {
 		"id": "/desk",
 		"name": name,
-		"short_name": name[:12],
+		"short_name": ((t.get("app_short_name") or "").strip() or name)[:12],
 		"description": _("{0} on your phone").format(name),
 		"start_url": "/desk",
 		"scope": "/",
@@ -83,7 +92,7 @@ def icon(size: int = 192, maskable: int = 0):
 	t = _tokens()
 	color = t.get("primary_color") or DEFAULT_COLOR
 	img = None
-	logo = t.get("logo")
+	logo = t.get("app_icon") or t.get("logo")
 	if logo and logo.startswith("/files/"):
 		try:
 			path = frappe.get_site_path("public", logo.lstrip("/"))
@@ -97,7 +106,7 @@ def icon(size: int = 192, maskable: int = 0):
 	if img is None:
 		img = Image.new("RGBA", (size, size), color)
 		d = ImageDraw.Draw(img)
-		letter = _app_name()[:1].upper()
+		letter = _app_name(t)[:1].upper()
 		try:
 			font = ImageFont.truetype("DejaVuSans-Bold.ttf", int(size * 0.5))
 		except Exception:
@@ -175,10 +184,13 @@ def ensure_vapid_keys() -> str:
 
 
 def push_ready() -> bool:
-	return bool(frappe.conf.get("bfx_vapid_private_key") and frappe.conf.get("bfx_vapid_public_key"))
+	"""Keys in site config, and UI Theme "Push notifications" on (default on when the theme has no value yet)."""
+	t = _tokens()
+	on = not t.get("push_enabled") or common.is_on(t, "push_enabled")
+	return bool(on and frappe.conf.get("bfx_vapid_private_key") and frappe.conf.get("bfx_vapid_public_key"))
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["GET", "POST"])
 def push_config():
 	return {"enabled": push_ready(), "public_key": frappe.conf.get("bfx_vapid_public_key") or ""}
 
