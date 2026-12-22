@@ -329,10 +329,10 @@ HTML .bfx-spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%;
 
 /* Filter pills above the table: one per status, with its count */
 HTML .bfx-list-bar, HTML .bfx-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
-HTML .bfx-pills button { border: 1px solid var(--bfx-line-strong); background: #fff; color: #3b4754; border-radius: 999px;
+HTML .bfx-list-bar button { border: 1px solid var(--bfx-line-strong); background: #fff; color: #3b4754; border-radius: 999px;
   padding: 6px 16px; font-size: 13px; line-height: 1.2; }
-HTML .bfx-pills button:hover { border-color: var(--primary); color: var(--bfx-accent-text); }
-HTML .bfx-pills button.on { background: var(--bfx-primary-dark); border-color: var(--bfx-primary-dark); color: #fff; font-weight: 600; }
+HTML .bfx-list-bar button:hover { border-color: var(--primary); color: var(--bfx-accent-text); }
+HTML .bfx-list-bar button.on { background: var(--bfx-primary-dark); border-color: var(--bfx-primary-dark); color: #fff; font-weight: 600; }
 HTML .bfx-list-bar .bfx-list-report { margin-left: auto; font-size: 12px; color: var(--bfx-accent-text); }
 
 /* The list as a white rounded card: light header row, plain rows with fine lines, status pills */
