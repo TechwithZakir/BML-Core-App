@@ -70,6 +70,8 @@ class TestUIScreens(IntegrationTestCase):
 		make_user(PUB, [common.UI_PUBLISHER])
 		make_user(PLAIN, ["Blogger"] if frappe.db.exists("Role", "Blogger") else [])
 		cls.tmp = Path(tempfile.mkdtemp(prefix="bfx-ui-"))
+		# Screen versions are insert-only, so each run uses fresh screen names to start again at version 1.
+		cls.run_id = frappe.generate_hash(length=4)
 
 	@classmethod
 	def tearDownClass(cls):
@@ -81,7 +83,7 @@ class TestUIScreens(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		self.screens_dir = self.tmp / "screens" / self._testMethodName
 		self.screens_dir.mkdir(parents=True, exist_ok=True)
-		self.name = "bfx-" + self._testMethodName.replace("_", "-")[5:40]
+		self.name = "bfx-" + self.run_id + "-" + self._testMethodName.replace("_", "-")[5:35]
 		write_screen(self.screens_dir, self.name)
 		self._patches = [
 			patch.dict(frappe.local.conf, {"ui_edit_mode": "sandbox"}),
