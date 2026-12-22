@@ -447,6 +447,9 @@ HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="c
 
 /* Phones: a theme-colour header bar, one column, flat full-width cards and the action bar pinned to the bottom */
 @media (max-width: 767.98px) {
+  /* The menu slides in over the page; while it is closed its white panel must not cover the page */
+  HTML.sidebar-collapsed .body-sidebar { background: transparent; border-right: 0; box-shadow: none; pointer-events: none; }
+  HTML.sidebar-collapsed .body-sidebar > * { pointer-events: auto; }
   HTML .page-head { background: var(--primary); border-bottom: 0; }
   HTML .page-head .page-title, HTML .page-head .page-title .title-text, HTML .page-head .page-title * { color: #fff; }
   HTML .page-head .indicator-pill { background: rgba(255,255,255,.18); color: #fff; }
