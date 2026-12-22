@@ -423,6 +423,10 @@ class TestUIScreens(IntegrationTestCase):
 			r = mfa.setup()
 		self.assertTrue(r["qr_svg"] and r["secret"])
 		self.assertRaises(frappe.ValidationError, mfa.confirm, "000000x")
+		import pyotp
+
+		with patch.object(frappe.db, "commit"):
+			self.assertTrue(mfa.confirm(pyotp.TOTP(r["secret"]).now())["enrolled"])
 
 	def test_17_app_settings_live_in_the_theme(self):
 		from butterfly_core.ui import common, mfa
