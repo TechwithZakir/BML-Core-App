@@ -385,3 +385,30 @@ class TestUIScreens(IntegrationTestCase):
 		self.assertEqual(doc.requested_by, frappe.session.user)
 		doc.submit()
 		self.assertEqual(frappe.db.get_value("UI Sample Request", doc.name, "status"), "Submitted")
+
+	def test_15_layout_doctypes_come_from_the_live_theme_and_only_they_get_the_new_layout(self):
+		self.assertEqual(common.layout_doctypes({"layout_doctypes": "ToDo\n UI Sample Request ,ToDo\n\nNo Such DocType"}),
+			["ToDo", "UI Sample Request", "No Such DocType"])
+		with patch.object(versions, "live_theme_version", return_value=frappe._dict(
+				theme_json=json.dumps({"layout_doctypes": "ToDo\nNo Such DocType\nUI Screen Role"}))):
+			# Unknown DocTypes and child tables are left out.
+			self.assertEqual(api.doc_form_doctypes(), ["ToDo"])
+			boot = frappe._dict()
+			api.boot_session(boot)
+			self.assertEqual(boot.bfx_layout, {"doctypes": ["ToDo"]})
+		css = common.desk_css({"primary_color": "#123456"})
+		self.assertIn('html[data-theme="light"] body.bfx-layout .bfx-list-bar', css)
+
+	def test_16_doc_form_meta_gives_fields_children_and_permissions(self):
+		r = api.doc_form_meta("UI Sample Request")
+		names = [f["fieldname"] for f in r["meta"]["fields"]]
+		self.assertIn("request_title", names)
+		self.assertIn("cost_section", names)
+		self.assertTrue(r["meta"]["is_submittable"])
+		self.assertTrue(r["perms"]["create"])
+		frappe.set_user(PLAIN)
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				api.doc_form_meta("UI Sample Request")
+		finally:
+			frappe.set_user("Administrator")

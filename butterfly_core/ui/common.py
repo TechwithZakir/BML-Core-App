@@ -19,7 +19,7 @@ COMMON_SCREEN = "ui-common"
 HOME_SCREEN = "home"
 
 # Theme tokens stored on UI Theme and in theme.json, in this order.
-THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo")
+THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo", "layout_doctypes")
 # CSS variable each token becomes in ui-common.
 THEME_CSS_VARS = {
 	"primary_color": "--ui-primary",
@@ -93,6 +93,17 @@ def theme_tokens(source) -> dict:
 	return {k: (get(k) or "") for k in THEME_TOKENS}
 
 
+def layout_doctypes(tokens: dict) -> list[str]:
+	"""The layout_doctypes token (one DocType per line, or commas) as a list, in order, without repeats."""
+	raw = (tokens.get("layout_doctypes") or "").replace(",", "\n")
+	out = []
+	for line in raw.splitlines():
+		name = line.strip()
+		if name and name not in out:
+			out.append(name)
+	return out
+
+
 def theme_hash(tokens: dict, global_css) -> str:
 	return _sha({"tokens": {k: (tokens.get(k) or "") for k in THEME_TOKENS}, "global_css": global_css or ""})
 
@@ -159,7 +170,7 @@ def desk_css(tokens: dict) -> str:
 	if t["font_family"]:
 		css += f"{ANY} body {{ font-family: var(--font-stack); }}\n"
 	if p:
-		css += DESK_RULES.replace("HTML", ANY) + PILL_RULES.replace("HTML", LIGHT)
+		css += DESK_RULES.replace("HTML", ANY) + PILL_RULES.replace("HTML", LIGHT) + LAYOUT_RULES.replace("HTML", LIGHT + " body.bfx-layout")
 	return css
 
 
@@ -284,3 +295,54 @@ HTML .es-badge[data-theme=orange], HTML .es-badge[data-theme=yellow], HTML .es-b
 HTML .es-badge[data-theme=red] { --c-fill: #fde4e4; --c-fg: #a3102f; }
 HTML .es-badge[data-theme=green] { --c-fill: #e3f4ec; --c-fg: #0a6b4d; }
 """
+
+
+# The dashboard look for DocTypes chosen on the Site theme screen (frappe.boot.bfx_layout): the Desk script
+# puts body.bfx-layout on their list, report and doc-form pages, so every other DocType keeps the default look.
+LAYOUT_RULES = """
+/* Sidebar: dark theme colour, active item in the secondary colour */
+HTML .body-sidebar { background: color-mix(in srgb, var(--primary) 72%, #000000); --sidebar-select-color: transparent; }
+HTML .body-sidebar .sidebar-header, HTML .body-sidebar .sidebar-header *, HTML .body-sidebar .item-anchor,
+HTML .body-sidebar .sidebar-item-label, HTML .body-sidebar .standard-sidebar-item, HTML .body-sidebar .section-break,
+HTML .body-sidebar .sidebar-footer, HTML .body-sidebar .sidebar-footer * { color: rgba(255,255,255,.86); }
+HTML .body-sidebar svg.icon, HTML .body-sidebar .icon { stroke: rgba(255,255,255,.86); --icon-stroke: rgba(255,255,255,.86); }
+HTML .body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover { background: rgba(255,255,255,.1); }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar, HTML .body-sidebar .active-sidebar { background: var(--ui-secondary, #e8a33d); box-shadow: none; }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor, HTML .body-sidebar .active-sidebar .sidebar-item-label { color: #fff; font-weight: 600; }
+HTML .body-sidebar .standard-sidebar-item.active-sidebar svg.icon { stroke: #fff; }
+
+/* KPI cards above the list */
+HTML .bfx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
+HTML .bfx-kpi { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--bfx-line);
+  border-radius: var(--border-radius-lg); padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+HTML .bfx-kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+HTML .bfx-kpi-total .bfx-kpi-icon { background: #fff1e6; color: #d9661f; }
+HTML .bfx-kpi-good .bfx-kpi-icon { background: #e3f4ec; color: #0a6b4d; }
+HTML .bfx-kpi-wait .bfx-kpi-icon { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
+HTML .bfx-kpi-bad .bfx-kpi-icon { background: #fde4e4; color: #a3102f; }
+HTML .bfx-kpi-mine .bfx-kpi-icon { background: #eef0ff; color: #4a4fc4; }
+HTML .bfx-kpi-text { display: grid; gap: 2px; min-width: 0; }
+HTML .bfx-kpi-label { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+HTML .bfx-kpi-value { font-size: 24px; line-height: 1.1; font-weight: 700; color: var(--text-color); }
+
+/* The list as a white card with a dark title bar */
+HTML .frappe-list { background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+HTML .bfx-list-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; font-weight: 600;
+  background: color-mix(in srgb, var(--primary) 72%, #000000); }
+HTML .bfx-list-title { display: inline-flex; align-items: center; gap: 8px; }
+HTML .bfx-list-count { font-weight: 400; opacity: .8; font-size: 12px; }
+HTML .bfx-list-report { margin-left: auto; color: #fff; font-size: 12px; opacity: .9; }
+HTML .bfx-list-report:hover { color: #fff; opacity: 1; text-decoration: none; }
+HTML .frappe-list .list-row-head { background: #fff; border-bottom: 1px solid var(--bfx-line); }
+HTML .frappe-list .list-row-head .list-row-col, HTML .frappe-list .list-row-head .list-subject, HTML .frappe-list .list-row-head span {
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+HTML .frappe-list .result .list-row-container:nth-child(even) .list-row { background: color-mix(in srgb, var(--primary) 3%, #ffffff); }
+HTML .frappe-list .result .list-row-container .list-row:hover { background: var(--bfx-tint-2); }
+HTML .frappe-list .list-row { border-bottom: 1px solid var(--bfx-line); }
+HTML .frappe-list .list-subject a, HTML .frappe-list .list-subject .bold a { color: var(--bfx-accent-text); font-weight: 600; }
+HTML .frappe-list .es-badge, HTML .frappe-list .indicator-pill { border-radius: 999px; font-weight: 600; }
+HTML .frappe-list .list-paging-area { background: #fff; }
+HTML .frappe-list .progress { height: 6px; border-radius: 999px; background: var(--bfx-line); }
+"""
+

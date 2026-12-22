@@ -1,0 +1,41 @@
+<div class="df">
+  <div class="df-top">
+    <div class="df-titlebox">
+      <h2 class="df-heading"></h2>
+      <span class="df-sub ui-muted"></span>
+    </div>
+    <label class="df-pick"><span data-t="doctype"></span>
+      <select class="df-doctype" aria-label="DocType"></select>
+    </label>
+    <button type="button" class="df-btn df-btn-primary" data-act="new"></button>
+  </div>
+  <div class="df-none ui-card" hidden></div>
+  <div class="df-grid" hidden>
+    <aside class="df-list ui-card">
+      <div class="df-list-bar"><b data-t="recent"></b><span class="df-count"></span></div>
+      <input type="search" class="df-search" aria-label="Search">
+      <ul class="df-items" role="listbox"></ul>
+    </aside>
+    <section class="df-main">
+      <div class="df-head ui-card">
+        <div class="df-doc-title">
+          <h3 class="df-title"></h3>
+          <span class="df-status"></span>
+          <span class="df-dirty ui-muted" hidden></span>
+        </div>
+        <div class="df-steps ui-steps" aria-hidden="true" hidden></div>
+        <div class="df-meta ui-muted"></div>
+      </div>
+      <div class="df-banner" role="alert" hidden></div>
+      <nav class="df-tabs" role="tablist" hidden></nav>
+      <form class="df-form" novalidate></form>
+      <div class="df-actions">
+        <a class="df-classic" href="#" data-t="classic"></a>
+        <span class="df-spacer"></span>
+        <button type="button" class="df-btn df-btn-danger" data-act="cancel" hidden></button>
+        <button type="button" class="df-btn" data-act="save"></button>
+        <button type="button" class="df-btn df-btn-primary" data-act="submit" hidden></button>
+      </div>
+    </section>
+  </div>
+</div>

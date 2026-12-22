@@ -352,3 +352,86 @@ def desk_theme_css():
 	resp = Response(f"/* UI Theme v{v.version_no if v else 0} */\n" + css, mimetype="text/css")
 	resp.headers["Cache-Control"] = "no-cache"
 	return resp
+
+
+# ---- Shared DocType new/edit layout (doc-form screen) and the Desk script ----------------------
+
+_LAYOUT = {"Section Break", "Column Break", "Tab Break"}
+_SKIP = {"HTML", "Button", "Image", "Fold", "Heading", "Password", "Geolocation", "Signature", "Barcode", "Icon",
+	"Table MultiSelect", "Duration", "JSON"}
+_FIELD_KEYS = ("fieldname", "fieldtype", "label", "options", "reqd", "read_only", "hidden", "default", "depends_on",
+	"mandatory_depends_on", "read_only_depends_on", "description", "in_list_view", "allow_on_submit", "bold",
+	"precision", "length", "non_negative", "fetch_from", "collapsible")
+
+
+def doc_form_doctypes() -> list[str]:
+	"""DocTypes chosen on the Site theme screen ("DocTypes with the new layout") that the user may read.
+	Only these get the doc-form layout and the dashboard list; every other DocType keeps the default look."""
+	if frappe.session.user == "Guest":
+		return []
+	v = versions.live_theme_version()
+	tokens = json.loads(v.theme_json or "{}") if v else {}
+	out = []
+	for dt in common.layout_doctypes(tokens):
+		if frappe.db.exists("DocType", dt) and not frappe.get_meta(dt).istable and frappe.has_permission(dt, "read"):
+			out.append(dt)
+	return out
+
+
+@frappe.whitelist()
+def layout_doctypes() -> list[str]:
+	"""The DocTypes with the new layout that the user may open (doc-form screen picker)."""
+	_require_login()
+	return doc_form_doctypes()
+
+
+def boot_session(bootinfo):
+	"""hooks.boot_session: tells the Desk script which DocTypes open in the shared layout."""
+	try:
+		bootinfo.bfx_layout = {"doctypes": doc_form_doctypes()}
+	except Exception:
+		frappe.log_error(title="butterfly_core: doc-form boot")
+		bootinfo.bfx_layout = {"doctypes": []}
+
+
+def _meta_dict(dt: str) -> dict:
+	meta = frappe.get_meta(dt)
+	fields = []
+	for df in meta.fields:
+		if df.fieldtype in _SKIP:
+			continue
+		d = {k: df.get(k) for k in _FIELD_KEYS if df.get(k) not in (None, "", 0)}
+		d["fieldtype"] = df.fieldtype
+		fields.append(d)
+	return {"name": meta.name, "title_field": meta.title_field or "", "is_submittable": cint(meta.is_submittable),
+		"istable": cint(meta.istable), "autoname": meta.autoname or "", "fields": fields,
+		"has_status": bool(meta.get_field("status")), "image_field": meta.image_field or ""}
+
+
+@frappe.whitelist()
+def doc_form_meta(doctype: str) -> dict:
+	"""A trimmed meta of a DocType and of its child tables, for the doc-form screen. Needs read permission."""
+	_require_login()
+	if not frappe.has_permission(doctype, "read"):
+		raise frappe.PermissionError(_("You can't open {0}.").format(doctype))
+	main = _meta_dict(doctype)
+	children = {}
+	for f in main["fields"]:
+		if f["fieldtype"] == "Table" and f.get("options"):
+			children[f["options"]] = _meta_dict(f["options"])
+	perms = {p: bool(frappe.has_permission(doctype, p)) for p in ("create", "write", "submit", "cancel")}
+	return {"meta": main, "children": children, "perms": perms}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def desk_js():
+	"""The Desk script (hooks.app_include_js): list view header and KPI cards, and the switch from the
+	classic form to the doc-form layout for opted-in DocTypes."""
+	from pathlib import Path
+
+	from werkzeug.wrappers import Response
+
+	js = (Path(__file__).parent / "desk" / "bfx_desk.js").read_text(encoding="utf-8")
+	resp = Response(js, mimetype="text/javascript")
+	resp.headers["Cache-Control"] = "no-cache"
+	return resp

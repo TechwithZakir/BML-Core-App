@@ -9,7 +9,7 @@ const TOKENS = [
 ];
 const VARS = { primary_color: "--ui-primary", secondary_color: "--ui-secondary", surface_color: "--ui-surface",
 	text_color: "--ui-text", font_family: "--ui-font", radius: "--ui-radius", spacing: "--ui-space" };
-const st = { controls: {}, info: null };
+const st = { controls: {}, info: null, layout: [] };
 
 $root.find("[data-t]").each(function () { this.textContent = ui.t(this.dataset.t); });
 $root.find("[data-act]").each(function () { this.textContent = ui.t(this.dataset.act); });
@@ -22,6 +22,19 @@ TOKENS.forEach(([k, type]) => {
 	st.controls[k].refresh();
 	$(st.controls[k].$input).on("input", () => push_preview());
 });
+// DocTypes with the new layout (doc-form page and dashboard list); every other DocType keeps the default look.
+st.controls.layout_pick = frappe.ui.form.make_control({
+	parent: $root.find(".uit-layout-link"), df: { fieldtype: "Link", options: "DocType", fieldname: "uit_layout_pick", label: "",
+		placeholder: ui.t("pick_doctype"), get_query: () => ({ filters: { istable: 0, issingle: 0 } }) }, render_input: true,
+});
+st.controls.layout_pick.refresh();
+
+function draw_chips() {
+	$root.find(".uit-chips").html(st.layout.length ? st.layout.map((d) =>
+		'<li class="uit-chip">' + ui.esc(d) + ' <button type="button" class="uit-chip-x" data-remove="' + ui.esc(d) + '" aria-label="' +
+		ui.esc(ui.t("remove")) + " " + ui.esc(d) + '">×</button></li>').join("") : '<li class="ui-muted">' + ui.esc(ui.t("no_layout")) + "</li>");
+}
+
 st.controls.global_css = frappe.ui.form.make_control({
 	parent: $root.find(".uit-css"), df: { fieldtype: "Code", fieldname: "uit_global_css", options: "CSS", label: "", min_lines: 12,
 		change: () => push_preview() }, render_input: true,
@@ -33,6 +46,7 @@ function clean(v) { return String(v || "").replace(/[{};<>\\]/g, ""); }
 function values() {
 	const t = {};
 	TOKENS.forEach(([k]) => (t[k] = st.controls[k].get_value() || ""));
+	t.layout_doctypes = st.layout.join("\n");
 	return t;
 }
 
@@ -67,6 +81,8 @@ async function load() {
 	st.info = r;
 	TOKENS.forEach(([k]) => st.controls[k].set_value(r.draft[k] || ""));
 	st.controls.global_css.set_value(r.draft.global_css || "");
+	st.layout = String(r.draft.layout_doctypes || "").split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
+	draw_chips();
 	$root.find(".uit-status").html(status_html(r.status));
 	const mine = r.status.last_edited_by === r.me;
 	$root.find('[data-act="save"]').prop("disabled", !r.is_admin);
@@ -90,6 +106,15 @@ function load_frame() {
 }
 
 $root.on("change", ".uit-sample", load_frame);
+$root.on("click", '[data-act="add_doctype"]', () => {
+	const dt = (st.controls.layout_pick.get_value() || "").trim();
+	if (dt && !st.layout.includes(dt)) { st.layout.push(dt); draw_chips(); }
+	st.controls.layout_pick.set_value("");
+});
+$root.on("click", "[data-remove]", function () {
+	st.layout = st.layout.filter((d) => d !== this.dataset.remove);
+	draw_chips();
+});
 $root.on("click", '[data-act="save"]', async () => {
 	await ui.call(API + "save_theme_draft", { tokens: JSON.stringify(values()), global_css: st.controls.global_css.get_value() || "" });
 	ui.toast(__("Theme draft saved"));

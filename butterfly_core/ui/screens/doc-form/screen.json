@@ -1,0 +1,37 @@
+{
+ "title": "DocType form",
+ "title_bn": "ডকটাইপ ফর্ম",
+ "host": "desk",
+ "roles": ["All"],
+ "config": {
+  "tile": {"group": "Records", "icon": "edit", "order": 10},
+  "list_limit": 30,
+  "child_columns": 6,
+  "labels_en": {
+   "doctype": "DocType", "pick": "Pick a DocType", "none": "No DocTypes use the new layout yet. Choose them on the Site theme screen.",
+   "new": "New", "recent": "Recent records", "search": "Search", "empty": "No records yet.",
+   "save": "Save", "submit": "Submit", "cancel": "Cancel", "classic": "Classic form",
+   "saved": "Saved", "submitted": "Submitted", "cancelled": "Cancelled", "draft": "Draft",
+   "required": "This field is required.", "number": "Enter a number.", "negative": "This can't be negative.",
+   "fix": "Please fix the highlighted fields.", "confirm_submit": "Submit this record? It can't be edited after submitting.",
+   "confirm_cancel": "Cancel this record?", "locked": "Submitted records can't be edited.", "cancelled_note": "This record is cancelled.",
+   "no_write": "You can view this record but not change it.", "discard": "Discard your unsaved changes?",
+   "unsaved": "Unsaved changes", "add_row": "Add row", "remove_row": "Remove row", "rows": "rows",
+   "attach_note": "Upload files in the classic form.", "created": "Created", "modified": "Last changed", "by": "by",
+   "new_title": "New {0}"
+  },
+  "labels_bn": {
+   "doctype": "ডকটাইপ", "pick": "একটি ডকটাইপ বেছে নিন", "none": "এখনও কোনো ডকটাইপ নতুন লেআউট ব্যবহার করে না। সাইট থিম স্ক্রিনে বেছে নিন।",
+   "new": "নতুন", "recent": "সাম্প্রতিক রেকর্ড", "search": "খুঁজুন", "empty": "এখনও কোনো রেকর্ড নেই।",
+   "save": "সংরক্ষণ", "submit": "জমা দিন", "cancel": "বাতিল", "classic": "পুরনো ফর্ম",
+   "saved": "সংরক্ষিত", "submitted": "জমা হয়েছে", "cancelled": "বাতিল", "draft": "খসড়া",
+   "required": "এই ঘরটি পূরণ করতে হবে।", "number": "একটি সংখ্যা লিখুন।", "negative": "ঋণাত্মক হতে পারবে না।",
+   "fix": "চিহ্নিত ঘরগুলো ঠিক করুন।", "confirm_submit": "রেকর্ডটি জমা দেবেন? জমা দেওয়ার পর আর সম্পাদনা করা যাবে না।",
+   "confirm_cancel": "রেকর্ডটি বাতিল করবেন?", "locked": "জমা দেওয়া রেকর্ড সম্পাদনা করা যায় না।", "cancelled_note": "এই রেকর্ডটি বাতিল।",
+   "no_write": "আপনি রেকর্ডটি দেখতে পারেন, কিন্তু বদলাতে পারবেন না।", "discard": "অসংরক্ষিত পরিবর্তন বাদ দেবেন?",
+   "unsaved": "অসংরক্ষিত পরিবর্তন", "add_row": "সারি যোগ", "remove_row": "সারি মুছুন", "rows": "সারি",
+   "attach_note": "ফাইল পুরনো ফর্মে আপলোড করুন।", "created": "তৈরি", "modified": "সর্বশেষ পরিবর্তন", "by": "",
+   "new_title": "নতুন {0}"
+  }
+ }
+}

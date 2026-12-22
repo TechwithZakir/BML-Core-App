@@ -13,6 +13,8 @@
   "radius",
   "spacing",
   "logo",
+  "layout_section",
+  "layout_doctypes",
   "css_section",
   "global_css",
   "status_section",
@@ -71,6 +73,17 @@
    "fieldname": "logo",
    "fieldtype": "Data",
    "label": "Logo URL"
+  },
+  {
+   "fieldname": "layout_section",
+   "fieldtype": "Section Break",
+   "label": "New layout"
+  },
+  {
+   "fieldname": "layout_doctypes",
+   "fieldtype": "Small Text",
+   "label": "DocTypes with the new layout",
+   "description": "One DocType per line. These DocTypes open in the shared new/edit layout (doc-form screen) and get the dashboard list view; every other DocType keeps the default look."
   },
   {
    "fieldname": "css_section",
@@ -139,7 +152,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-21 09:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Butterfly Core",
  "name": "UI Theme",
