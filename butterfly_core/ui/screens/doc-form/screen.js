@@ -220,7 +220,9 @@ function refresh_deps() {
 	st.meta.fields.forEach((f) => {
 		const box = q('.df-form [data-field="' + f.fieldname + '"]');
 		if (!box) return;
-		box.hidden = !dep(f.depends_on, d);
+		// Like the classic form: an empty read-only field is not shown.
+		const empty_ro = f.fieldtype !== "Table" && (f.read_only || f.fieldtype === "Read Only") && (d[f.fieldname] == null || d[f.fieldname] === "");
+		box.hidden = !dep(f.depends_on, d) || empty_ro;
 		const req = box.querySelector(".req");
 		if (req && f.fieldtype !== "Table") req.hidden = !(f.reqd || (f.mandatory_depends_on && dep(f.mandatory_depends_on, d)));
 	});
@@ -295,8 +297,8 @@ async function load_list() {
 }
 
 // ---- validation ------------------------------------------------------------------------------
-function check_value(f, v, doc) {
-	const req = f.reqd || (f.mandatory_depends_on && dep(f.mandatory_depends_on, doc));
+function check_value(f, v, doc, parent) {
+	const req = f.reqd || (f.mandatory_depends_on && dep(f.mandatory_depends_on, doc, parent));
 	if (req && (v == null || v === "" || (f.fieldtype === "Check" ? false : false))) return __t("required");
 	if (v != null && v !== "" && NUM.has(f.fieldtype) && isNaN(Number(v))) return __t("number");
 	if (v != null && f.non_negative && Number(v) < 0) return __t("negative");
@@ -316,7 +318,7 @@ function validate_all() {
 			qa("tr[data-row]", box).forEach((tr_) => {
 				const r = rows[+tr_.dataset.row];
 				cols.forEach((c) => {
-					const bad = check_value(c, r[c.fieldname], r);
+					const bad = check_value(c, r[c.fieldname], r, st.doc);
 					tr_.querySelector('[data-col="' + c.fieldname + '"]').classList.toggle("invalid", !!bad);
 					if (bad && !msg) msg = label(c) + ": " + bad;
 				});

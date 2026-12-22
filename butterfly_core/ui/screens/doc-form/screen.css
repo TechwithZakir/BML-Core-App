@@ -99,3 +99,4 @@
 .df-classic { font-size: 13px; }
 .df-ro-value { padding: 8px 10px; border: 1px dashed #d3dcdb; border-radius: var(--ui-radius, 8px); color: #52606d; min-height: 36px; font-size: 14px; }
 @media (max-width: 860px) { .df-cols { grid-template-columns: 1fr !important; } .df-top { flex-wrap: wrap; } }
+.df-add-row { justify-self: start; }
