@@ -20,6 +20,9 @@ app_include_js = ["/api/method/butterfly_core.ui.api.desk_js"]
 web_include_css = ["/api/method/butterfly_core.ui.api.login_css"]
 boot_session = "butterfly_core.ui.api.boot_session"
 
+# Every bell notification also goes to the user's installed app (web push, ui/pwa).
+doc_events = {"Notification Log": {"after_insert": "butterfly_core.ui.pwa.on_notification_log"}}
+
 after_migrate = ["butterfly_core.audit.triggers.install", "butterfly_core.ui.sync.after_migrate"]
 
 scheduler_events = {

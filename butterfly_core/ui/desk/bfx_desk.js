@@ -343,8 +343,83 @@
 		});
 	}
 
+
+
+	// ---- installable app: manifest, offline worker, install and notification prompts --------------
+	const PWA = "/api/method/butterfly_core.ui.pwa.";
+	const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+	const is_ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+	let install_event = null;
+
+	function head_tags() {
+		const add = (tag, attrs) => {
+			if (document.head.querySelector(tag + "[" + Object.keys(attrs)[0] + '="' + Object.values(attrs)[0] + '"]')) return;
+			const el = document.createElement(tag);
+			Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+			document.head.appendChild(el);
+		};
+		const color = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#1d6b43";
+		add("link", { rel: "manifest", href: PWA + "manifest" });
+		add("meta", { name: "theme-color", content: color });
+		add("link", { rel: "apple-touch-icon", href: PWA + "icon?size=192" });
+		add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
+		add("meta", { name: "mobile-web-app-capable", content: "yes" });
+	}
+
+	function banner(key, text, action, on_action) {
+		if (localStorage.getItem("bfx-pwa-" + key) || document.querySelector(".bfx-pwa")) return;
+		const el = document.createElement("div");
+		el.className = "bfx-pwa";
+		el.innerHTML = "<span>" + esc(text) + "</span>" + (action ? '<button type="button" class="btn btn-primary btn-sm" data-go>' + esc(action) + "</button>" : "") +
+			'<button type="button" class="btn btn-sm bfx-pwa-x" aria-label="' + esc(__("Close")) + '">&times;</button>';
+		el.addEventListener("click", async (ev) => {
+			if (ev.target.closest(".bfx-pwa-x")) { localStorage.setItem("bfx-pwa-" + key, "1"); el.remove(); }
+			else if (ev.target.closest("[data-go]")) { el.remove(); await on_action(); }
+		});
+		document.body.appendChild(el);
+	}
+
+	const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+
+	async function turn_on_push() {
+		try {
+			const cfg = await frappe.xcall(PWA + "push_config");
+			if (!cfg.enabled) return frappe.show_alert({ message: __("Push notifications aren't set up on this site yet."), indicator: "orange" });
+			if ((await Notification.requestPermission()) !== "granted") return frappe.show_alert({ message: __("Notifications are blocked for this site in your browser settings."), indicator: "orange" });
+			const reg = await navigator.serviceWorker.ready;
+			const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.public_key) }));
+			await frappe.xcall(PWA + "subscribe", { subscription: JSON.stringify(sub), device: navigator.userAgent });
+			localStorage.setItem("bfx-pwa-push", "1");
+			await frappe.xcall(PWA + "send_test");
+		} catch (e) {
+			frappe.show_alert({ message: __("Couldn't turn on notifications: {0}", [e.message || e]), indicator: "red" });
+		}
+	}
+	window.bfx_turn_on_push = turn_on_push;
+
+	async function start_pwa() {
+		head_tags();
+		if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+		try { await navigator.serviceWorker.register(PWA + "sw", { scope: "/" }); } catch (e) { return; }
+		window.addEventListener("beforeinstallprompt", (e) => {
+			e.preventDefault();
+			install_event = e;
+			banner("install", __("Install {0} on this device for quicker access.", [frappe.boot.sysdefaults && frappe.boot.sysdefaults.app_name || __("the app")]), __("Install"), async () => {
+				install_event.prompt();
+				await install_event.userChoice;
+				install_event = null;
+			});
+		});
+		const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+		if (mobile && is_ios() && !standalone())
+			banner("ios", __("To install: tap Share, then Add to Home Screen."), null, null);
+		if ("PushManager" in window && "Notification" in window && Notification.permission === "default" && (standalone() || mobile) && !localStorage.getItem("bfx-pwa-push"))
+			setTimeout(() => banner("push", __("Get alerts for assignments, mentions and approvals on this device."), __("Turn on"), turn_on_push), 4000);
+	}
+
 	function start() {
 		add_form_hooks();
+		start_pwa();
 		if (frappe.router && frappe.router.on) frappe.router.on("change", on_route);
 		on_route();
 	}

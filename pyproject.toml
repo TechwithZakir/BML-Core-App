@@ -5,7 +5,7 @@ description = "Shared foundations for Butterfly Frappe apps: insert-only audit r
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
-dependencies = ["azure-storage-blob>=12.20", "azure-identity>=1.17"]
+dependencies = ["azure-storage-blob>=12.20", "azure-identity>=1.17", "pywebpush>=2.0"]
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]
