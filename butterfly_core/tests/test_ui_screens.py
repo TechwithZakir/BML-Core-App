@@ -401,6 +401,11 @@ class TestUIScreens(IntegrationTestCase):
 		css = common.desk_css({"primary_color": "#123456"})
 		self.assertIn('html[data-theme="light"] body.bfx-layout .bfx-list-bar', css)
 		self.assertIn("body.bfx-layout .bfx-form-head", css)
+		# Link lists sit above the sticky Save bar (z-index 4) and the v16 rows (div role=option) get the highlight.
+		self.assertIn("html[data-theme] .awesomplete > ul { z-index: 1040 !important;", css)
+		self.assertIn('html[data-theme] .awesomplete > ul > :is(li, [role="option"])[aria-selected="true"]', css)
+		self.assertIn("ul.bfx-ac-up", css)
+		self.assertIn("function keyboard_lists()", api.desk_js().get_data(as_text=True))
 		login = common.login_css({"primary_color": "#123456"})
 		self.assertIn('body[data-path="login"]', login)
 		self.assertIn("--bfx-p: #123456;", login)

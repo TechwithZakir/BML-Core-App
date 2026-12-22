@@ -232,7 +232,18 @@ HTML .links-widget-box .link-item:hover { background: var(--bfx-tint-1); }
 /* Dialogs and dropdowns */
 HTML .modal-content { border-radius: calc(var(--border-radius-lg) * 1.5); border: 1px solid var(--bfx-line); }
 HTML .dropdown-item.active, HTML .dropdown-item:active { background: var(--bfx-tint-3); color: var(--bfx-accent-text); }
-HTML .awesomplete > ul > li[aria-selected="true"] { background: var(--bfx-tint-3); }
+/* Link lists. Frappe gives the list z-index 4, the same as the sticky Save bar, which comes later in the page and
+   so paints over it: the list goes above the bar and floating buttons (1030), below dialogs (1050), solid, and opens
+   upwards (.bfx-ac-up, from bfx_desk.js) when there is no room below. Frappe v16 rows are <div role="option">. */
+HTML .awesomplete > ul { z-index: 1040 !important; background: var(--popover-bg, var(--fg-color)) !important; backdrop-filter: none;
+  max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+HTML .modal .awesomplete > ul { z-index: 1060 !important; }
+HTML .awesomplete > ul.bfx-ac-up { top: auto !important; bottom: calc(100% + 4px) !important; margin-top: 0 !important; }
+HTML .awesomplete > ul > :is(li, [role="option"]) { border-radius: 8px; }
+HTML .awesomplete > ul > :is(li, [role="option"])[aria-selected="true"] { background: var(--bfx-tint-3) !important;
+  color: var(--bfx-accent-text) !important; box-shadow: inset 3px 0 0 var(--primary); }
+HTML .awesomplete > ul > [aria-disabled="true"] { cursor: default; }
+HTML :is(select.form-control, .awesomplete input):focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
 /* Frappe v16 shell, as in the concepts: a white rail and top bar, the active item on a soft tint of the theme colour */
 HTML .dock { background: #fff; border-right: 1px solid var(--bfx-line); --dock-ink: var(--text-muted); --dock-ink-hover: var(--bfx-accent-text);

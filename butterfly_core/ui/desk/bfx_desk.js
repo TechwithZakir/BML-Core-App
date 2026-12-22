@@ -348,7 +348,8 @@
 
 
 	// ---- installable app: manifest, offline worker, install and notification prompts --------------
-	const PWA = "/api/method/butterfly_core.ui.pwa.";
+	const PY = "butterfly_core.ui.pwa."; // for frappe.xcall, which adds /api/method/ itself
+	const PWA = "/api/method/" + PY; // for links: manifest, icon, service worker
 	const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 	const is_ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 	let install_event = null;
@@ -386,14 +387,14 @@
 
 	async function turn_on_push() {
 		try {
-			const cfg = await frappe.xcall(PWA + "push_config");
+			const cfg = await frappe.xcall(PY + "push_config");
 			if (!cfg.enabled) return frappe.show_alert({ message: __("Push notifications aren't set up on this site yet."), indicator: "orange" });
 			if ((await Notification.requestPermission()) !== "granted") return frappe.show_alert({ message: __("Notifications are blocked for this site in your browser settings."), indicator: "orange" });
 			const reg = await navigator.serviceWorker.ready;
 			const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.public_key) }));
-			await frappe.xcall(PWA + "subscribe", { subscription: JSON.stringify(sub), device: navigator.userAgent });
+			await frappe.xcall(PY + "subscribe", { subscription: JSON.stringify(sub), device: navigator.userAgent });
 			localStorage.setItem("bfx-pwa-push", "1");
-			await frappe.xcall(PWA + "send_test");
+			await frappe.xcall(PY + "send_test");
 		} catch (e) {
 			frappe.show_alert({ message: __("Couldn't turn on notifications: {0}", [e.message || e]), indicator: "red" });
 		}
@@ -452,7 +453,117 @@
 			setTimeout(() => banner("push", __("Get alerts for assignments, mentions and approvals on this device."), __("Turn on"), turn_on_push), 4000);
 	}
 
+	/* Link fields (Frappe's awesomplete lists): ArrowDown opens a closed list, Home / End / PageUp / PageDown jump
+	   to the first / last row, the keys step over Frappe's "Filtered by ..." note, the highlighted row stays in view
+	   and is read out by screen readers, and the list opens upwards when there is no room above the Save bar. */
+	const AC_NOTE = 'p[title="filter_description__link_option"]';
+	let ac_seq = 0;
+	const ac_note = (row) => !!(row && row.querySelector(AC_NOTE));
+	const ac_open = (ul) => !ul.hasAttribute("hidden") && ul.children.length > 0;
+	function ac_parts(input) {
+		const box = input && input.closest && input.closest(".awesomplete");
+		const ul = box && box.querySelector(":scope > ul");
+		return ul ? { box, ul } : null;
+	}
+	function ac_label(input, ul) {
+		if (!ul.id) ul.id = "bfx-ac-" + ++ac_seq;
+		input.setAttribute("role", "combobox");
+		input.setAttribute("aria-autocomplete", "list");
+		input.setAttribute("aria-controls", ul.id);
+		input.setAttribute("aria-expanded", ac_open(ul) ? "true" : "false");
+		ul.setAttribute("role", "listbox");
+		[...ul.children].forEach((row, i) => {
+			if (!row.id) row.id = ul.id + "-" + i;
+			if (!row.getAttribute("role")) row.setAttribute("role", "option");
+			if (ac_note(row)) row.setAttribute("aria-disabled", "true");
+		});
+		const on = ul.querySelector('[aria-selected="true"]');
+		if (on) input.setAttribute("aria-activedescendant", on.id);
+		else input.removeAttribute("aria-activedescendant");
+	}
+	function ac_place(input, ul) {
+		ul.classList.remove("bfx-ac-up");
+		if (!ac_open(ul)) return;
+		const r = input.getBoundingClientRect();
+		const bar = document.querySelector(".bfx-form-actions:not([hidden])");
+		const floor = bar && bar.offsetParent ? Math.min(window.innerHeight, bar.getBoundingClientRect().top) : window.innerHeight;
+		const need = Math.min(ul.scrollHeight, 320) + 8;
+		const below = floor - r.bottom;
+		if (below < need && r.top - 70 > below) ul.classList.add("bfx-ac-up");
+	}
+	function ac_sync(input) {
+		const p = ac_parts(input);
+		if (!p) return;
+		ac_label(input, p.ul);
+		ac_place(input, p.ul);
+		const on = p.ul.querySelector('[aria-selected="true"]');
+		if (on) { // scroll the list only, never the page
+			const top = on.offsetTop, bottom = top + on.offsetHeight, ul = p.ul;
+			if (top < ul.scrollTop) ul.scrollTop = top - 6;
+			else if (bottom > ul.scrollTop + ul.clientHeight) ul.scrollTop = bottom - ul.clientHeight + 6;
+		}
+	}
+	// Move the highlight by pressing the arrow key again on the input, so Frappe's own list keeps its place and Enter
+	// picks the row shown. The list object sits on the control, not the input, so this also works in dialogs and tables.
+	function ac_press(input, key, times) {
+		const code = key === "ArrowDown" ? 40 : 38;
+		for (let k = 0; k < times; k++) {
+			const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+			Object.defineProperty(ev, "keyCode", { get: () => code });
+			Object.defineProperty(ev, "which", { get: () => code });
+			ev.bfx_step = true;
+			input.dispatchEvent(ev);
+		}
+	}
+	function ac_go(input, ul, to) {
+		const rows = [...ul.children];
+		if (!rows.length) return false;
+		const at = rows.findIndex((r) => r.getAttribute("aria-selected") === "true");
+		const step = to === "last" ? -1 : 1;
+		let i = to === "last" ? rows.length - 1 : 0;
+		while (rows[i] && ac_note(rows[i])) i += step;
+		if (!rows[i]) return false;
+		if (at < 0) ac_press(input, "ArrowDown", i + 1);
+		else if (i > at) ac_press(input, "ArrowDown", i - at);
+		else if (i < at) ac_press(input, "ArrowUp", at - i);
+		return true;
+	}
+	function keyboard_lists() {
+		document.addEventListener("keydown", (ev) => {
+			const input = ev.target;
+			if (ev.bfx_step || !input || input.tagName !== "INPUT" || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+			const p = ac_parts(input);
+			if (!p) return;
+			if (ev.key === "ArrowDown" && !ac_open(p.ul)) {
+				input.dispatchEvent(new Event("input", { bubbles: true })); // ask Frappe for the suggestions, as typing would
+				ev.preventDefault();
+			} else if (["Home", "End", "PageUp", "PageDown"].includes(ev.key) && ac_open(p.ul)) {
+				if (ac_go(input, p.ul, ev.key === "End" || ev.key === "PageDown" ? "last" : "first")) ev.preventDefault();
+			}
+			setTimeout(() => {
+				if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && ac_open(p.ul)) {
+					const rows = [...p.ul.children];
+					const at = rows.indexOf(p.ul.querySelector('[aria-selected="true"]'));
+					if (ac_note(rows[at]) && rows[ev.key === "ArrowDown" ? at + 1 : at - 1]) ac_press(input, ev.key, 1);
+				}
+				ac_sync(input);
+			}, 0);
+		}, true);
+		for (const name of ["awesomplete-open", "awesomplete-highlight", "awesomplete-close"])
+			document.addEventListener(name, (ev) => setTimeout(() => ac_sync(ev.target), 0), true);
+		// Suggestions arrive after a server call: label and place the list whenever it changes.
+		new MutationObserver((list) => {
+			const seen = new Set();
+			for (const m of list) {
+				const ul = m.target.closest ? m.target.closest(".awesomplete > ul") : null;
+				const input = ul && ul.parentElement.querySelector("input");
+				if (input && !seen.has(input)) { seen.add(input); ac_sync(input); }
+			}
+		}).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+	}
+
 	function start() {
+		keyboard_lists();
 		add_form_hooks();
 		start_pwa();
 		if (frappe.router && frappe.router.on) frappe.router.on("change", on_route);
