@@ -419,8 +419,9 @@ def login_css(tokens: dict) -> str:
       linear-gradient(160deg, color-mix(in srgb, var(--bfx-p) 92%, #ffffff), color-mix(in srgb, var(--bfx-p) 70%, #000000)); }}
   {S}::after {{ content: ""; position: fixed; left: 6%; top: 8%; width: 30%; height: 70px; z-index: 1;
     background: {f'url("{logo}") left center / contain no-repeat' if logo else 'none'}; }}
-  {S} .page-content-wrapper, {S} main, {S} .page_content {{ position: relative; z-index: 2; margin-left: 50%; }}
-  {S} .navbar, {S} .web-footer, {S} footer {{ position: relative; z-index: 2; margin-left: 50%; background: transparent; }}
+  {S} .page-content-wrapper {{ position: relative; z-index: 2; margin-left: 50%; width: 50%; min-height: 100vh; display: grid; place-items: center; }}
+  {S} .page-content-wrapper > main {{ max-width: 520px; }}
+  {S} .navbar, {S} .web-footer, {S} footer {{ position: relative; z-index: 2; margin-left: 50%; width: 50%; background: transparent; }}
 }}
 """
 	return css
