@@ -255,10 +255,9 @@ HTML .es-button.primary-action:hover { background: var(--bfx-primary-dark); }
 HTML .std-form-layout > .form-layout > .form-page, HTML .form-layout > .form-page { background-color: transparent; box-shadow: none; }
 HTML .form-layout .form-section.card-section.visible-section { background: var(--fg-color); border: 1px solid var(--bfx-line);
   border-radius: calc(var(--border-radius-lg) * 1.5); margin: 14px 0; padding: 6px 22px 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
-HTML .form-layout .form-section .section-head { font-size: 15px; font-weight: 700; color: var(--text-color); display: flex; align-items: center;
-  gap: 10px; padding: 14px 0 12px; margin-bottom: 8px; border-bottom: 1px solid var(--bfx-line); }
-HTML .form-layout .form-section .section-head::before { content: ""; width: 30px; height: 30px; flex: none; border-radius: 50%;
-  background: var(--bfx-tint-3) radial-gradient(circle, var(--primary) 0 4px, transparent 5px); }
+HTML .form-layout .form-section .section-head { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: #64748b; display: flex; align-items: center; gap: 8px; padding: 16px 0 6px; margin-bottom: 4px; border-bottom: 0; }
+HTML .form-layout .form-section .section-head .collapse-indicator { margin-left: 2px; }
 HTML .form-layout .form-section .section-head.collapsed { border-bottom-color: transparent; margin-bottom: 0; }
 HTML .form-tabs-list { border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); margin-top: 12px; padding: 0 12px; }
 HTML .form-tabs-list .form-tabs .nav-link { color: var(--text-muted); }
@@ -390,7 +389,8 @@ HTML .bfx-recent li .bfx-pill { font-size: 10px; padding: 1px 7px; color: inheri
 HTML .bfx-recent li .bfx-pill-good { color: #0a6b4d; } HTML .bfx-recent li .bfx-pill-wait { color: #8a5300; } HTML .bfx-recent li .bfx-pill-bad { color: #a3102f; }
 HTML .bfx-recent-empty { padding: 10px 12px; margin: 0; font-size: 12px; color: var(--text-muted); }
 /* A one-column section (a DocType with no Column Breaks) becomes a two-column grid; wide fields span both */
-HTML .form-layout .form-column.col-sm-12 > form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+HTML .form-layout .form-section .section-body { max-width: none; margin-left: 0; margin-right: 0; }
+HTML .form-layout .form-column.col-sm-12 > form { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 24px; }
 HTML .form-layout .form-column .frappe-control.input-max-width { max-width: none; }
 HTML .form-layout .form-column.col-sm-12 > form > .frappe-control:is([data-fieldtype="Table"], [data-fieldtype="Small Text"],
   [data-fieldtype="Text"], [data-fieldtype="Long Text"], [data-fieldtype="Text Editor"], [data-fieldtype="Markdown Editor"],
@@ -431,9 +431,6 @@ HTML .bfx-sheet .btn { height: 46px; border-radius: 12px; font-weight: 600; font
 @keyframes bfx-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
 
 /* A record that can't be changed any more: flat sections, small uppercase labels, label / value rows, ticked checks */
-HTML.bfx-view .form-layout .form-section .section-head {
-  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #64748b; border-bottom: 0; padding-bottom: 4px; }
-HTML.bfx-view .form-layout .form-section .section-head::before { display: none; }
 HTML.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group {
   display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 12px; align-items: baseline; margin-bottom: 6px; }
 HTML.bfx-view .form-layout .frappe-control .clearfix { margin: 0; }
@@ -444,6 +441,15 @@ HTML.bfx-view .form-layout .frappe-control .help-box { display: none; }
 HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] .checkbox label { display: flex; gap: 8px; align-items: center; }
 HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked { background: transparent; border: 0; }
 HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked::after { content: "\2713"; color: #12805c; font-weight: 700; }
+
+/* Install and notification prompts for the phone app */
+HTML .bfx-pwa { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 1040; width: min(520px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--bfx-line); border-radius: 14px;
+  padding: 10px 10px 10px 16px; box-shadow: 0 10px 30px rgba(15,23,42,.16); font-size: 13.5px; }
+HTML .bfx-pwa span { flex: 1; }
+HTML .bfx-pwa .btn { border-radius: 10px; }
+HTML .bfx-pwa-x { background: transparent; font-size: 20px; line-height: 1; color: var(--text-muted); }
+HTML.bfx-has-bar .bfx-pwa { bottom: 92px; }
 
 /* Phones: a theme-colour header bar, one column, flat full-width cards and the action bar pinned to the bottom */
 @media (max-width: 767.98px) {
