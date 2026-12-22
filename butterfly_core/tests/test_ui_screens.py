@@ -397,7 +397,7 @@ class TestUIScreens(IntegrationTestCase):
 			self.assertEqual(api.layout_exclude(), ["ToDo"])
 			boot = frappe._dict()
 			api.boot_session(boot)
-			self.assertEqual(boot.bfx_layout, {"exclude": ["ToDo"]})
+			self.assertEqual(boot.bfx_layout["exclude"], ["ToDo"])
 		css = common.desk_css({"primary_color": "#123456"})
 		self.assertIn('html[data-theme="light"] body.bfx-layout .bfx-list-bar', css)
 		self.assertIn("body.bfx-layout .bfx-form-head", css)

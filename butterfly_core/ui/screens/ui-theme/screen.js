@@ -7,7 +7,7 @@ const TOKENS = [
 	["primary_color", "Color"], ["secondary_color", "Color"], ["surface_color", "Color"], ["text_color", "Color"],
 	["font_family", "Data"], ["radius", "Data"], ["spacing", "Data"], ["logo", "Data"],
 	["app_name", "Data"], ["app_short_name", "Data"], ["app_icon", "Data"], ["pwa_enabled", "Select", "On\nOff"],
-	["push_enabled", "Select", "On\nOff"], ["mfa_enabled", "Select", "On\nOff"], ["mfa_roles", "Small Text"],
+	["push_enabled", "Select", "On\nOff"], ["mfa_enabled", "Select", "On\nOff"], ["mfa_roles", "Small Text"], ["desk_style", "Select", "App\nWide"],
 ];
 const VARS = { primary_color: "--ui-primary", secondary_color: "--ui-secondary", surface_color: "--ui-surface",
 	text_color: "--ui-text", font_family: "--ui-font", radius: "--ui-radius", spacing: "--ui-space" };

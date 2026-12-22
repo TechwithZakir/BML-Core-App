@@ -18,6 +18,8 @@
 		const view = r[0];
 		const dt = view === "List" || view === "Form" || view === "Report" ? r[1] : null;
 		document.body.classList.toggle("bfx-layout", !dt || chosen(dt));
+		document.body.classList.toggle("bfx-app", ((frappe.boot.bfx_layout || {}).style || "App") === "App");
+		document.body.classList.toggle("bfx-form", view === "Form");
 		if (view === "List" && chosen(dt)) decorate_list(dt, 0);
 	}
 

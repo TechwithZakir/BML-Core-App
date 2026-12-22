@@ -369,7 +369,9 @@ def layout_exclude() -> list[str]:
 def boot_session(bootinfo):
 	"""hooks.boot_session: tells the Desk script which DocTypes keep the stock look."""
 	try:
-		bootinfo.bfx_layout = {"exclude": layout_exclude()}
+		v = versions.live_theme_version()
+		t = json.loads(v.theme_json or "{}") if v else {}
+		bootinfo.bfx_layout = {"exclude": layout_exclude(), "style": (t.get("desk_style") or "App")}
 	except Exception:
 		frappe.log_error(title="butterfly_core: layout boot")
 		bootinfo.bfx_layout = {"exclude": []}

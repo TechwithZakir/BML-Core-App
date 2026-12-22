@@ -20,7 +20,7 @@ HOME_SCREEN = "home"
 
 # Theme tokens stored on UI Theme and in theme.json, in this order.
 THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo", "layout_exclude",
-	"app_name", "app_short_name", "app_icon", "pwa_enabled", "push_enabled", "mfa_enabled", "mfa_roles")
+	"app_name", "app_short_name", "app_icon", "pwa_enabled", "push_enabled", "mfa_enabled", "mfa_roles", "desk_style")
 # CSS variable each token becomes in ui-common.
 THEME_CSS_VARS = {
 	"primary_color": "--ui-primary",
@@ -467,6 +467,33 @@ HTML.bfx-has-bar .scroll-to-top { bottom: 86px !important; }
 HTML .bfx-mfa { text-align: center; } HTML .bfx-mfa ol { text-align: left; padding-left: 18px; color: var(--text-muted); }
 HTML .bfx-mfa img { width: 200px; height: 200px; margin: 6px auto 10px; display: block; border-radius: 12px; }
 HTML .bfx-mfa-key code { font-size: 13px; letter-spacing: .04em; }
+
+/* "App" desk style (UI Theme): on computers too, the phone look. A theme-colour page bar; a record reads as one
+   centred white sheet with a compact header, flat sections under small labels, the route and a pinned action bar. */
+@media (min-width: 768px) {
+  HTML.bfx-app .page-head { background: var(--primary); border-bottom: 0; }
+  HTML.bfx-app .page-head .page-title, HTML.bfx-app .page-head .page-title .title-text, HTML.bfx-app .page-head .page-title * { color: #fff; }
+  HTML.bfx-app .page-head .indicator-pill, HTML.bfx-app .page-head .es-badge { background: rgba(255,255,255,.18); color: #fff; --c-fill: rgba(255,255,255,.18); --c-fg: #fff; }
+  HTML.bfx-app .page-head svg.icon { stroke: #fff; }
+  HTML.bfx-app .page-head .es-button:not(.primary-action), HTML.bfx-app .page-head .btn-default {
+    background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  HTML.bfx-app .page-head .es-button:not(.primary-action) svg, HTML.bfx-app .page-head .btn-default svg { stroke: #fff; color: #fff; }
+  HTML.bfx-app .page-head .es-button.primary-action, HTML.bfx-app .page-head .btn-primary { background: #fff; color: var(--bfx-accent-text); }
+  HTML.bfx-app .page-head .es-button.primary-action svg { stroke: var(--bfx-accent-text); }
+  /* the record: one column of comfortable width, the side panel beside it */
+  HTML.bfx-app.bfx-form .layout-main { justify-content: center; gap: 20px; }
+  HTML.bfx-app.bfx-form .layout-main-section-wrapper { flex: 0 1 820px; max-width: 820px; width: auto; }
+  HTML.bfx-app.bfx-form .layout-side-section { flex: 0 0 260px; }
+  HTML.bfx-app .bfx-form-head { border-radius: 16px 16px 0 0; margin-bottom: 0; border-bottom: 1px solid var(--bfx-line); box-shadow: none; }
+  HTML.bfx-app .form-tabs-list { border-radius: 0; margin: 0; border-top: 0; }
+  HTML.bfx-app .form-layout .form-section.card-section.visible-section { border-radius: 0; margin: 0; border-top: 0; box-shadow: none; padding: 4px 24px 14px; }
+  HTML.bfx-app .bfx-route, HTML.bfx-app .bfx-attach { border-radius: 0; margin: 0; border-top: 0; }
+  HTML.bfx-app .bfx-form-actions { border-radius: 0 0 16px 16px; margin-top: 0; border-top: 1px solid var(--bfx-line); }
+  HTML.bfx-app .bfx-form-actions .btn { min-width: 130px; height: 44px; }
+  HTML.bfx-app .form-layout .form-message { margin: 0; border-radius: 0; }
+  /* lists: a calm full-width table under the coloured bar */
+  HTML.bfx-app .bfx-kpis { margin-top: 14px; }
+}
 
 /* Phones: a theme-colour header bar, one column, flat full-width cards and the action bar pinned to the bottom */
 @media (max-width: 767.98px) {

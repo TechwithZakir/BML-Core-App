@@ -14,5 +14,6 @@
  "pwa_enabled": "On",
  "push_enabled": "On",
  "mfa_enabled": "Off",
- "mfa_roles": "All"
+ "mfa_roles": "All",
+ "desk_style": "App"
 }
