@@ -234,6 +234,12 @@ HTML .dock .dock-item.active { background: var(--bfx-tint-3); color: var(--bfx-a
 HTML .desktop-navbar { background: #fff; color: var(--text-color); border-bottom: 1px solid var(--bfx-line); }
 HTML .desktop-navbar input, HTML .desktop-navbar .search-bar, HTML .desktop-navbar [class*="search"] { color: var(--text-color); }
 
+/* An empty side column (a list with nothing in its sidebar) takes no room, so the page sits next to the menu */
+HTML .layout-side-section:not(:has(.sidebar-section, .form-sidebar, .sidebar-menu > li, .list-sidebar > *, .sidebar-label, .print-preview-sidebar > *)) {
+  display: none !important; }
+HTML .layout-main:has(> .layout-side-section:not(:has(.sidebar-section, .form-sidebar, .sidebar-menu > li, .list-sidebar > *, .sidebar-label, .print-preview-sidebar > *)))
+  > .layout-main-section-wrapper { flex: 1 1 100%; width: 100%; max-width: 100%; }
+
 /* Frappe v16 page head: white, with a large dark title */
 HTML .page-head { background: var(--fg-color, #fff); border-bottom: 1px solid var(--bfx-line); }
 HTML .page-head .page-title .title-text, HTML .page-head .page-title { color: var(--text-color); font-weight: 700; font-size: 20px; }
