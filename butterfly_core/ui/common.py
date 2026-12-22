@@ -389,7 +389,7 @@ HTML .bfx-recent li .bfx-pill { font-size: 10px; padding: 1px 7px; color: inheri
 HTML .bfx-recent li .bfx-pill-good { color: #0a6b4d; } HTML .bfx-recent li .bfx-pill-wait { color: #8a5300; } HTML .bfx-recent li .bfx-pill-bad { color: #a3102f; }
 HTML .bfx-recent-empty { padding: 10px 12px; margin: 0; font-size: 12px; color: var(--text-muted); }
 /* A one-column section (a DocType with no Column Breaks) becomes a two-column grid; wide fields span both */
-HTML .form-layout .form-section .section-body { max-width: none; margin-left: 0; margin-right: 0; }
+HTML .form-layout .form-section :is(.section-body, .section-head) { max-width: none; width: auto; margin-left: 0; margin-right: 0; }
 HTML .form-layout .form-column.col-sm-12 > form { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 24px; }
 HTML .form-layout .form-column .frappe-control.input-max-width { max-width: none; }
 HTML .form-layout .form-column.col-sm-12 > form > .frappe-control:is([data-fieldtype="Table"], [data-fieldtype="Small Text"],
