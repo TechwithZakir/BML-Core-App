@@ -36,8 +36,16 @@
 		const on = dt === "*" || chosen(dt);
 		document.body.classList.toggle("bfx-layout", !!on);
 		if (view === "Form" && chosen(dt) && !classic[dt]) {
-			const name = r[2] && !/^new-/.test(r[2]) ? r[2] : "";
-			setTimeout(() => frappe.set_route("ui", "doc-form", name ? { doctype: dt, name: name } : { doctype: dt }), 0);
+			const is_new = !r[2] || /^new-/.test(r[2]);
+			const name = is_new ? "" : r[2];
+			setTimeout(() => {
+				// The classic form already made an unsaved local copy of a new record; drop it, or the
+				// browser warns about unsaved changes when the user leaves the Desk.
+				if (is_new && r[2] && frappe.model && frappe.model.remove_from_locals && locals[dt] && locals[dt][r[2]]) {
+					try { frappe.model.remove_from_locals(dt, r[2]); } catch (e) { /* not fatal */ }
+				}
+				frappe.set_route("ui", "doc-form", name ? { doctype: dt, name: name } : { doctype: dt });
+			}, 0);
 			return;
 		}
 		if (view === "List" && on) decorate_list(dt, 0);
