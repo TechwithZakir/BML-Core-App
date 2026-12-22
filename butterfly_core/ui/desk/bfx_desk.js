@@ -133,7 +133,7 @@
 		box.innerHTML = '<div class="bfx-recent-bar">' + esc(__("Recent records")) + "</div>" + (rows.length ? "<ul>" + rows.map((r) => {
 			const s = frm.meta.is_submittable ? (r.docstatus === 1 ? ["Submitted", "good"] : r.docstatus === 2 ? ["Cancelled", "bad"] : ["Draft", "wait"]) : r.status ? [r.status, kind_of(r.status)] : null;
 			return '<li class="' + (r.name === frm.doc.name ? "on" : "") + '"><a href="/desk/' + frappe.router.slug(frm.doctype) + "/" + encodeURIComponent(r.name) + '">' +
-				"<b>" + esc((tf && r[tf]) || r.name) + "</b><span>" + esc(tf && r[tf] ? r.name : frappe.datetime.comment_when(r.modified)) + "</span></a>" +
+				"<b>" + esc((tf && r[tf]) || r.name) + "</b><span>" + esc(tf && r[tf] ? r.name : frappe.datetime.str_to_user(r.modified)) + "</span></a>" +
 				(s ? '<span class="bfx-pill bfx-pill-' + s[1] + '">' + esc(__(s[0])) + "</span>" : "") + "</li>";
 		}).join("") + "</ul>" : '<p class="bfx-recent-empty">' + esc(__("No records yet.")) + "</p>");
 	}
