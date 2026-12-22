@@ -364,6 +364,7 @@
 		add("link", { rel: "apple-touch-icon", href: PWA + "icon?size=192" });
 		add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
 		add("meta", { name: "mobile-web-app-capable", content: "yes" });
+		add("meta", { name: "apple-mobile-web-app-title", content: (frappe.boot.bfx_pwa && frappe.boot.bfx_pwa.name) || "BML" });
 	}
 
 	function banner(key, text, action, on_action) {
@@ -436,7 +437,7 @@
 		window.addEventListener("beforeinstallprompt", (e) => {
 			e.preventDefault();
 			install_event = e;
-			banner("install", __("Install {0} on this device for quicker access.", [__("the app")]), __("Install"), async () => {
+			banner("install", __("Install {0} on this device for quicker access.", [(frappe.boot.bfx_pwa && frappe.boot.bfx_pwa.name) || __("the app")]), __("Install"), async () => {
 				install_event.prompt();
 				await install_event.userChoice;
 				install_event = null;

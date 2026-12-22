@@ -309,6 +309,8 @@ HTML .es-badge[data-theme=blue], HTML .es-badge[data-theme=cyan], HTML .es-badge
 HTML .es-badge[data-theme=orange], HTML .es-badge[data-theme=yellow], HTML .es-badge[data-theme=amber] { --c-fill: #fff4dd; --c-fg: #8a5300; }
 HTML .es-badge[data-theme=red] { --c-fill: #fde4e4; --c-fg: #a3102f; }
 HTML .es-badge[data-theme=green] { --c-fill: #e3f4ec; --c-fg: #0a6b4d; }
+/* Drafts read as "waiting" (amber), as in the mock-ups, not as an error (Frappe paints them red) */
+HTML .es-badge[data-filter="docstatus,=,0"], HTML .indicator-pill[data-filter="docstatus,=,0"] { --c-fill: #fff4dd; --c-fg: #8a5300; }
 """
 
 
