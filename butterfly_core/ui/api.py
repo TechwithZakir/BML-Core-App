@@ -373,6 +373,13 @@ def boot_session(bootinfo):
 	except Exception:
 		frappe.log_error(title="butterfly_core: layout boot")
 		bootinfo.bfx_layout = {"exclude": []}
+	try:
+		from butterfly_core.ui import mfa
+
+		bootinfo.bfx_mfa = mfa.status()
+	except Exception:
+		frappe.log_error(title="butterfly_core: mfa boot")
+		bootinfo.bfx_mfa = {}
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])

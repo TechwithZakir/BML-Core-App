@@ -397,8 +397,34 @@
 	}
 	window.bfx_turn_on_push = turn_on_push;
 
+	// ---- authenticator app set-up (two-factor sign-in without email) ---------------------------
+	async function setup_authenticator() {
+		const r = await frappe.xcall("butterfly_core.ui.mfa.setup");
+		const d = new frappe.ui.Dialog({
+			title: __("Set up your authenticator app"),
+			fields: [
+				{ fieldtype: "HTML", fieldname: "qr", options: '<div class="bfx-mfa"><ol><li>' + esc(__("Open Google Authenticator, Microsoft Authenticator or a similar app on your phone.")) +
+					"</li><li>" + esc(__("Scan this code, or type the key below.")) + '</li></ol><img alt="QR code" src="data:image/svg+xml;base64,' + r.qr_svg + '">' +
+					'<p class="bfx-mfa-key">' + esc(__("Key")) + ": <code>" + esc(r.secret.replace(/(.{4})/g, "$1 ").trim()) + "</code></p></div>" },
+				{ fieldtype: "Data", fieldname: "code", label: __("Enter the 6-digit code the app shows"), reqd: 1 },
+			],
+			primary_action_label: __("Confirm"),
+			primary_action: async (v) => {
+				await frappe.xcall("butterfly_core.ui.mfa.confirm", { code: v.code });
+				d.hide();
+				frappe.boot.bfx_mfa = Object.assign(frappe.boot.bfx_mfa || {}, { enrolled: true });
+				frappe.show_alert({ message: __("Authenticator app set up. You'll be asked for a code when you sign in."), indicator: "green" });
+			},
+		});
+		d.show();
+	}
+	window.bfx_setup_authenticator = setup_authenticator;
+
 	async function start_pwa() {
 		head_tags();
+		const mfa = frappe.boot.bfx_mfa || {};
+		if (mfa.required && !mfa.enrolled)
+			banner("mfa-" + frappe.session.user, __("Your role signs in with a code from an authenticator app. Set it up now."), __("Set up"), setup_authenticator);
 		if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
 		try { await navigator.serviceWorker.register(PWA + "sw", { scope: "/" }); } catch (e) { return; }
 		window.addEventListener("beforeinstallprompt", (e) => {

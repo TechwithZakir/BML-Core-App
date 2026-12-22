@@ -402,3 +402,20 @@ class TestUIScreens(IntegrationTestCase):
 		login = common.login_css({"primary_color": "#123456"})
 		self.assertIn('body[data-path="login"]', login)
 		self.assertIn("--bfx-p: #123456;", login)
+
+	def test_16_installable_app_and_authenticator_setup(self):
+		from butterfly_core.ui import mfa, pwa
+
+		m = json.loads(pwa.manifest().get_data())
+		self.assertEqual(m["start_url"], "/desk")
+		self.assertEqual(m["display"], "standalone")
+		self.assertTrue(m["theme_color"].startswith("#"))
+		self.assertEqual(pwa.icon(192).mimetype, "image/png")
+		resp = pwa.sw()
+		self.assertEqual(resp.headers["Service-Worker-Allowed"], "/")
+		self.assertNotIn("__VERSION__", resp.get_data(as_text=True))
+		self.assertIn("You're offline", pwa.offline().get_data(as_text=True))
+		frappe.set_user("Administrator")
+		r = mfa.setup()
+		self.assertTrue(r["qr_svg"] and r["secret"])
+		self.assertRaises(frappe.ValidationError, mfa.confirm, "000000x")
