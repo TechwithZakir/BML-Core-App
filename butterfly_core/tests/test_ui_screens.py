@@ -416,7 +416,9 @@ class TestUIScreens(IntegrationTestCase):
 		self.assertNotIn("__VERSION__", resp.get_data(as_text=True))
 		self.assertIn("You're offline", pwa.offline().get_data(as_text=True))
 		frappe.set_user("Administrator")
-		r = mfa.setup()
+		# Frappe's OTP secret helper commits; keep this test inside the test transaction.
+		with patch.object(frappe.db, "commit"):
+			r = mfa.setup()
 		self.assertTrue(r["qr_svg"] and r["secret"])
 		self.assertRaises(frappe.ValidationError, mfa.confirm, "000000x")
 
