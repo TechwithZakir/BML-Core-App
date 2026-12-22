@@ -22,7 +22,7 @@ TOKENS.forEach(([k, type]) => {
 	st.controls[k].refresh();
 	$(st.controls[k].$input).on("input", () => push_preview());
 });
-// DocTypes with the new layout (doc-form page and dashboard list); every other DocType keeps the default look.
+// Every DocType gets the form and list design; the DocTypes listed here keep the stock Frappe look.
 st.controls.layout_pick = frappe.ui.form.make_control({
 	parent: $root.find(".uit-layout-link"), df: { fieldtype: "Link", options: "DocType", fieldname: "uit_layout_pick", label: "",
 		placeholder: ui.t("pick_doctype"), get_query: () => ({ filters: { istable: 0, issingle: 0 } }) }, render_input: true,
@@ -46,7 +46,7 @@ function clean(v) { return String(v || "").replace(/[{};<>\\]/g, ""); }
 function values() {
 	const t = {};
 	TOKENS.forEach(([k]) => (t[k] = st.controls[k].get_value() || ""));
-	t.layout_doctypes = st.layout.join("\n");
+	t.layout_exclude = st.layout.join("\n");
 	return t;
 }
 
@@ -81,7 +81,7 @@ async function load() {
 	st.info = r;
 	TOKENS.forEach(([k]) => st.controls[k].set_value(r.draft[k] || ""));
 	st.controls.global_css.set_value(r.draft.global_css || "");
-	st.layout = String(r.draft.layout_doctypes || "").split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
+	st.layout = String(r.draft.layout_exclude || "").split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
 	draw_chips();
 	$root.find(".uit-status").html(status_html(r.status));
 	const mine = r.status.last_edited_by === r.me;

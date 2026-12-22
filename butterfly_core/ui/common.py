@@ -19,7 +19,7 @@ COMMON_SCREEN = "ui-common"
 HOME_SCREEN = "home"
 
 # Theme tokens stored on UI Theme and in theme.json, in this order.
-THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo", "layout_doctypes")
+THEME_TOKENS = ("primary_color", "secondary_color", "surface_color", "text_color", "font_family", "radius", "spacing", "logo", "layout_exclude")
 # CSS variable each token becomes in ui-common.
 THEME_CSS_VARS = {
 	"primary_color": "--ui-primary",
@@ -93,9 +93,10 @@ def theme_tokens(source) -> dict:
 	return {k: (get(k) or "") for k in THEME_TOKENS}
 
 
-def layout_doctypes(tokens: dict) -> list[str]:
-	"""The layout_doctypes token (one DocType per line, or commas) as a list, in order, without repeats."""
-	raw = (tokens.get("layout_doctypes") or "").replace(",", "\n")
+def layout_exclude(tokens: dict) -> list[str]:
+	"""The layout_exclude token (DocTypes that keep the stock Frappe look; one per line, or commas) as a
+	list, in order, without repeats. Every other DocType gets the theme's form and list design."""
+	raw = (tokens.get("layout_exclude") or "").replace(",", "\n")
 	out = []
 	for line in raw.splitlines():
 		name = line.strip()
@@ -297,8 +298,8 @@ HTML .es-badge[data-theme=green] { --c-fill: #e3f4ec; --c-fg: #0a6b4d; }
 """
 
 
-# The dashboard look for DocTypes chosen on the Site theme screen (frappe.boot.bfx_layout): the Desk script
-# puts body.bfx-layout on their list, report and doc-form pages, so every other DocType keeps the default look.
+# The dashboard look for every DocType: the Desk script puts body.bfx-layout on every Desk page except the
+# list, report and form of DocTypes listed in the layout_exclude token (frappe.boot.bfx_layout.exclude).
 LAYOUT_RULES = """
 /* Sidebar: dark theme colour, active item in the secondary colour */
 HTML .body-sidebar { background: color-mix(in srgb, var(--primary) 72%, #000000); --sidebar-select-color: transparent; }
@@ -344,5 +345,49 @@ HTML .frappe-list .list-subject a, HTML .frappe-list .list-subject .bold a { col
 HTML .frappe-list .es-badge, HTML .frappe-list .indicator-pill { border-radius: 999px; font-weight: 600; }
 HTML .frappe-list .list-paging-area { background: #fff; }
 HTML .frappe-list .progress { height: 6px; border-radius: 999px; background: var(--bfx-line); }
+/* Forms of chosen DocTypes, drawn in place at their own address */
+HTML .bfx-form-head { background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); padding: 16px 20px;
+  margin-top: 12px; display: grid; gap: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+HTML .bfx-form-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+HTML .bfx-form-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-color); }
+HTML .bfx-form-name { font-weight: 400; font-size: 13px; color: var(--text-muted); }
+HTML .bfx-dirty { font-size: 12px; color: #8a5300; }
+HTML .bfx-form-meta { font-size: 12px; color: var(--text-muted); }
+HTML .bfx-steps { display: flex; gap: 4px; }
+HTML .bfx-steps > i { flex: 1; height: 5px; border-radius: 3px; background: var(--bfx-line); }
+HTML .bfx-steps > i.done { background: var(--primary); }
+HTML .bfx-steps > i.now { background: var(--ui-secondary, #e8a33d); }
+HTML .bfx-pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+HTML .bfx-pill-good { background: #e3f4ec; color: #0a6b4d; }
+HTML .bfx-pill-wait { background: #fff4dd; color: #8a5300; }
+HTML .bfx-pill-bad { background: #fde4e4; color: #a3102f; }
+HTML .bfx-form-actions { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 8px; margin: 12px 0 0;
+  padding: 10px 16px; background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg);
+  box-shadow: 0 -4px 12px rgba(16,24,40,.06); }
+HTML .bfx-form-actions[hidden] { display: none; }
+HTML .bfx-spacer { flex: 1; }
+HTML .bfx-actions-note { font-size: 12px; color: var(--text-muted); }
+HTML .bfx-btn-danger { color: #b42318; border-color: #f1b5b5; }
+HTML .bfx-recent { background: #fff; border: 1px solid var(--bfx-line); border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: 14px; }
+HTML .bfx-recent-bar { padding: 9px 12px; color: #fff; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--primary) 72%, #000000); }
+HTML .bfx-recent ul { list-style: none; margin: 0; padding: 0; }
+HTML .bfx-recent li { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--bfx-line); }
+HTML .bfx-recent li:nth-child(even) { background: color-mix(in srgb, var(--primary) 3%, #ffffff); }
+HTML .bfx-recent li.on { background: var(--bfx-tint-3); box-shadow: inset 3px 0 0 var(--primary); }
+HTML .bfx-recent li a { flex: 1; min-width: 0; display: grid; color: var(--text-color); text-decoration: none; }
+HTML .bfx-recent li b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bfx-accent-text); }
+HTML .bfx-recent li span { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+HTML .bfx-recent li .bfx-pill { font-size: 10px; padding: 1px 7px; color: inherit; }
+HTML .bfx-recent li .bfx-pill-good { color: #0a6b4d; } HTML .bfx-recent li .bfx-pill-wait { color: #8a5300; } HTML .bfx-recent li .bfx-pill-bad { color: #a3102f; }
+HTML .bfx-recent-empty { padding: 10px 12px; margin: 0; font-size: 12px; color: var(--text-muted); }
+/* A one-column section (a DocType with no Column Breaks) becomes a two-column grid; wide fields span both */
+HTML .form-layout .form-column.col-sm-12 > form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+HTML .form-layout .form-column .frappe-control.input-max-width { max-width: none; }
+HTML .form-layout .form-column.col-sm-12 > form > .frappe-control:is([data-fieldtype="Table"], [data-fieldtype="Small Text"],
+  [data-fieldtype="Text"], [data-fieldtype="Long Text"], [data-fieldtype="Text Editor"], [data-fieldtype="Markdown Editor"],
+  [data-fieldtype="Code"], [data-fieldtype="HTML Editor"], [data-fieldtype="HTML"], [data-fieldtype="Table MultiSelect"],
+  [data-fieldtype="Heading"], [data-fieldtype="Attach Image"]) { grid-column: 1 / -1; }
+HTML .form-layout .form-grid .grid-heading-row { background: #f2f5f7; }
+HTML .form-layout .form-grid .grid-heading-row .static-area { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+HTML .form-layout .form-grid .grid-body .rows .grid-row:nth-child(even) .data-row { background: color-mix(in srgb, var(--primary) 3%, #ffffff); }
 """
-

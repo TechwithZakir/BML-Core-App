@@ -7,5 +7,5 @@
  "radius": "8px",
  "spacing": "8px",
  "logo": "",
- "layout_doctypes": "ToDo\nUI Sample Request\nCustomer\nMaterial Request"
+ "layout_exclude": ""
 }

@@ -36,12 +36,12 @@
    "radius": "Corner radius",
    "spacing": "Spacing unit",
    "logo": "Logo URL",
-   "layout": "DocTypes with the new layout",
-   "layout_help": "Chosen DocTypes open in the shared new/edit layout and get the dashboard list view. Every other DocType keeps the default look.",
+   "layout": "DocTypes that keep the stock look",
+   "layout_help": "Every DocType's form and list follow this theme, at their own address in their own app and module. Add a DocType here only to keep Frappe's stock look for it.",
    "add_doctype": "Add",
    "pick_doctype": "Pick a DocType",
    "remove": "Remove",
-   "no_layout": "None chosen: every DocType keeps the default look."
+   "no_layout": "None: every DocType follows the theme."
   },
   "labels_bn": {
    "save": "খসড়া সংরক্ষণ",
@@ -63,12 +63,12 @@
    "radius": "কোণের বক্রতা",
    "spacing": "ফাঁকের একক",
    "logo": "লোগোর ঠিকানা",
-   "layout": "নতুন লেআউটের ডকটাইপ",
-   "layout_help": "বেছে নেওয়া ডকটাইপগুলো নতুন ফর্ম ও ড্যাশবোর্ড তালিকায় খুলবে। বাকিগুলো আগের মতো থাকবে।",
+   "layout": "যে ডকটাইপ আগের চেহারায় থাকবে",
+   "layout_help": "সব ডকটাইপের ফর্ম ও তালিকা এই থিম অনুসরণ করে, নিজের মডিউল ও ঠিকানায়। কোনো ডকটাইপ আগের চেহারায় রাখতে চাইলে এখানে যোগ করুন।",
    "add_doctype": "যোগ",
    "pick_doctype": "একটি ডকটাইপ বেছে নিন",
    "remove": "সরান",
-   "no_layout": "কিছু বাছা হয়নি: সব ডকটাইপ আগের মতো থাকবে।"
+   "no_layout": "কিছু নেই: সব ডকটাইপ থিম অনুসরণ করে।"
   }
  }
 }

@@ -14,7 +14,7 @@
   "spacing",
   "logo",
   "layout_section",
-  "layout_doctypes",
+  "layout_exclude",
   "css_section",
   "global_css",
   "status_section",
@@ -77,13 +77,13 @@
   {
    "fieldname": "layout_section",
    "fieldtype": "Section Break",
-   "label": "New layout"
+   "label": "Form and list design"
   },
   {
-   "fieldname": "layout_doctypes",
+   "fieldname": "layout_exclude",
    "fieldtype": "Small Text",
-   "label": "DocTypes with the new layout",
-   "description": "One DocType per line. These DocTypes open in the shared new/edit layout (doc-form screen) and get the dashboard list view; every other DocType keeps the default look."
+   "label": "DocTypes that keep the stock look",
+   "description": "Every DocType gets the theme's form and list design at its own address, in its own app and module. List a DocType here (one per line) to keep Frappe's stock look for it."
   },
   {
    "fieldname": "css_section",
