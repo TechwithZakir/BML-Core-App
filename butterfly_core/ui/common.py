@@ -431,19 +431,19 @@ HTML .bfx-sheet .btn { height: 46px; border-radius: 12px; font-weight: 600; font
 @keyframes bfx-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
 
 /* A record that can't be changed any more: flat sections, small uppercase labels, label / value rows, ticked checks */
-HTML body.bfx-view .form-layout .form-section .section-head {
+HTML.bfx-view .form-layout .form-section .section-head {
   font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #64748b; border-bottom: 0; padding-bottom: 4px; }
-HTML body.bfx-view .form-layout .form-section .section-head::before { display: none; }
-HTML body.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group {
+HTML.bfx-view .form-layout .form-section .section-head::before { display: none; }
+HTML.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group {
   display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 12px; align-items: baseline; margin-bottom: 6px; }
-HTML body.bfx-view .form-layout .frappe-control .clearfix { margin: 0; }
-HTML body.bfx-view .form-layout .frappe-control .control-label { color: #64748b; font-weight: 400; margin: 0; }
-HTML body.bfx-view .form-layout .frappe-control .control-value, HTML body.bfx-view .form-layout .frappe-control .like-disabled-input {
+HTML.bfx-view .form-layout .frappe-control .clearfix { margin: 0; }
+HTML.bfx-view .form-layout .frappe-control .control-label { color: #64748b; font-weight: 400; margin: 0; }
+HTML.bfx-view .form-layout .frappe-control .control-value, HTML.bfx-view .form-layout .frappe-control .like-disabled-input {
   border: 0; background: transparent; padding: 0; min-height: 0; color: var(--text-color); font-weight: 500; }
-HTML body.bfx-view .form-layout .frappe-control .help-box { display: none; }
-HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] .checkbox label { display: flex; gap: 8px; align-items: center; }
-HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked { background: transparent; border: 0; }
-HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked::after { content: "\2713"; color: #12805c; font-weight: 700; }
+HTML.bfx-view .form-layout .frappe-control .help-box { display: none; }
+HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] .checkbox label { display: flex; gap: 8px; align-items: center; }
+HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked { background: transparent; border: 0; }
+HTML.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked::after { content: "\2713"; color: #12805c; font-weight: 700; }
 
 /* Phones: a theme-colour header bar, one column, flat full-width cards and the action bar pinned to the bottom */
 @media (max-width: 767.98px) {
@@ -460,12 +460,12 @@ HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[ty
   HTML .bfx-form-head, HTML .bfx-route, HTML .bfx-attach { padding: 14px 16px; }
   HTML .bfx-form-h { font-size: 19px; }
   HTML .form-layout .form-column.col-sm-12 > form { grid-template-columns: 1fr; }
-  HTML body.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group { grid-template-columns: 42% 1fr; }
+  HTML.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group { grid-template-columns: 42% 1fr; }
   HTML .bfx-form-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; margin: 0; border-radius: 0; border-width: 1px 0 0;
     padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
   HTML .bfx-form-actions .bfx-actions-note, HTML .bfx-form-actions .bfx-spacer { display: none; }
   HTML .bfx-form-actions .btn { flex: 1; min-width: 0; height: 46px; font-size: 15px; }
-  HTML body.bfx-has-bar .page-container, HTML body.bfx-has-bar .layout-main-section { padding-bottom: 84px; }
+  HTML.bfx-has-bar .page-container, HTML.bfx-has-bar .layout-main-section { padding-bottom: 84px; }
   HTML .bfx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 12px; }
   HTML .bfx-kpi { padding: 12px 12px 34px; gap: 10px; }
   HTML .bfx-kpi-icon { width: 34px; height: 34px; }
