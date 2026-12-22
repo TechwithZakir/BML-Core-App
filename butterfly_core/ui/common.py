@@ -398,6 +398,82 @@ HTML .form-layout .form-column.col-sm-12 > form > .frappe-control:is([data-field
   [data-fieldtype="Heading"], [data-fieldtype="Attach Image"]) { grid-column: 1 / -1; }
 HTML .form-layout .form-grid .grid-heading-row { background: #f2f5f7; }
 HTML .form-layout .form-grid .grid-heading-row .static-area { font-size: 13px; font-weight: 600; color: #2f3b46; }
+/* Record header, route, attachments and confirm sheet, as in the Sommoti request-detail mock-up */
+HTML .bfx-form-top { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+HTML .bfx-form-tag { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--bfx-accent-text); }
+HTML .bfx-form-h { margin: 0; font-size: 22px; font-weight: 700; color: var(--text-color); }
+HTML .bfx-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #64748b; margin-bottom: 10px; }
+HTML .bfx-route, HTML .bfx-attach { background: #fff; border: 1px solid var(--bfx-line); border-radius: calc(var(--border-radius-lg) * 1.5);
+  padding: 16px 22px; margin-top: 14px; }
+HTML .bfx-route[hidden], HTML .bfx-attach[hidden] { display: none; }
+HTML .bfx-route ol { list-style: none; margin: 0; padding: 0; }
+HTML .bfx-route li { position: relative; padding: 0 0 14px 26px; font-size: 14px; color: var(--text-color); }
+HTML .bfx-route li:last-child { padding-bottom: 0; }
+HTML .bfx-route li::before { content: ""; position: absolute; left: 2px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); }
+HTML .bfx-route li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 18px; bottom: 2px; width: 2px; background: var(--bfx-line); }
+HTML .bfx-route li.bad::before { background: #d92d20; }
+HTML .bfx-route li.wait::before { background: #fff; border: 2.5px solid var(--ui-secondary, #f59f0b); width: 13px; height: 13px; left: 1.5px; }
+HTML .bfx-route li b { font-weight: 700; }
+HTML .bfx-route li span { display: block; font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+HTML .bfx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+HTML .bfx-chip { background: #eef2f6; color: #334155; border-radius: 999px; padding: 4px 12px; font-size: 13px; text-decoration: none; }
+HTML .bfx-chip:hover { background: var(--bfx-tint-3); color: var(--bfx-accent-text); text-decoration: none; }
+HTML .bfx-form-actions .btn { min-width: 110px; height: 40px; border-radius: 10px; font-weight: 600; }
+HTML .bfx-btn-danger { color: #b42318; background: #fff; border: 1px solid #f1b5b5; }
+HTML .bfx-btn-danger:hover { background: #fef3f2; color: #b42318; }
+HTML .bfx-btn-danger-solid { background: #b42318; color: #fff; border-color: #b42318; }
+HTML .bfx-sheet-wrap { position: fixed; inset: 0; z-index: 1100; background: rgba(15,23,42,.45); display: flex; align-items: flex-end; justify-content: center; }
+HTML .bfx-sheet { width: min(480px, 100%); background: #fff; border-radius: 22px 22px 0 0; padding: 26px 22px 22px; text-align: center;
+  display: grid; gap: 10px; box-shadow: 0 -10px 30px rgba(15,23,42,.18); animation: bfx-up .18s ease-out; }
+HTML .bfx-sheet h4 { margin: 0; font-size: 20px; font-weight: 700; }
+HTML .bfx-sheet p { margin: 0 0 8px; color: var(--text-muted); }
+HTML .bfx-sheet .btn { height: 46px; border-radius: 12px; font-weight: 600; font-size: 15px; }
+@keyframes bfx-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* A record that can't be changed any more: flat sections, small uppercase labels, label / value rows, ticked checks */
+HTML body.bfx-view .form-layout .form-section .section-head {
+  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #64748b; border-bottom: 0; padding-bottom: 4px; }
+HTML body.bfx-view .form-layout .form-section .section-head::before { display: none; }
+HTML body.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group {
+  display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+HTML body.bfx-view .form-layout .frappe-control .clearfix { margin: 0; }
+HTML body.bfx-view .form-layout .frappe-control .control-label { color: #64748b; font-weight: 400; margin: 0; }
+HTML body.bfx-view .form-layout .frappe-control .control-value, HTML body.bfx-view .form-layout .frappe-control .like-disabled-input {
+  border: 0; background: transparent; padding: 0; min-height: 0; color: var(--text-color); font-weight: 500; }
+HTML body.bfx-view .form-layout .frappe-control .help-box { display: none; }
+HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] .checkbox label { display: flex; gap: 8px; align-items: center; }
+HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked { background: transparent; border: 0; }
+HTML body.bfx-view .form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked::after { content: "\2713"; color: #12805c; font-weight: 700; }
+
+/* Phones: a theme-colour header bar, one column, flat full-width cards and the action bar pinned to the bottom */
+@media (max-width: 767.98px) {
+  HTML .page-head { background: var(--primary); border-bottom: 0; }
+  HTML .page-head .page-title, HTML .page-head .page-title .title-text, HTML .page-head .page-title * { color: #fff; }
+  HTML .page-head .indicator-pill { background: rgba(255,255,255,.18); color: #fff; }
+  HTML .page-head svg.icon { stroke: #fff; }
+  HTML .page-head .es-button:not(.primary-action), HTML .page-head .btn-default { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+  HTML .page-head .es-button.primary-action, HTML .page-head .btn-primary { background: #fff; color: var(--bfx-accent-text); }
+  HTML .page-body.container { padding-left: 0; padding-right: 0; }
+  HTML .bfx-form-head, HTML .bfx-route, HTML .bfx-attach, HTML .form-layout .form-section.card-section.visible-section, HTML .form-tabs-list,
+  HTML .form-footer { border-radius: 0; border-left: 0; border-right: 0; margin: 0; box-shadow: none; }
+  HTML .form-layout .form-section.card-section.visible-section { padding: 4px 16px 12px; }
+  HTML .bfx-form-head, HTML .bfx-route, HTML .bfx-attach { padding: 14px 16px; }
+  HTML .bfx-form-h { font-size: 19px; }
+  HTML .form-layout .form-column.col-sm-12 > form { grid-template-columns: 1fr; }
+  HTML body.bfx-view .form-layout .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]) .form-group { grid-template-columns: 42% 1fr; }
+  HTML .bfx-form-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; margin: 0; border-radius: 0; border-width: 1px 0 0;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
+  HTML .bfx-form-actions .bfx-actions-note, HTML .bfx-form-actions .bfx-spacer { display: none; }
+  HTML .bfx-form-actions .btn { flex: 1; min-width: 0; height: 46px; font-size: 15px; }
+  HTML body.bfx-has-bar .page-container, HTML body.bfx-has-bar .layout-main-section { padding-bottom: 84px; }
+  HTML .bfx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 12px; }
+  HTML .bfx-kpi { padding: 12px 12px 34px; gap: 10px; }
+  HTML .bfx-kpi-icon { width: 34px; height: 34px; }
+  HTML .bfx-kpi-value { font-size: 20px; }
+  HTML .bfx-list-bar { flex-wrap: nowrap; overflow-x: auto; margin: 0 12px 10px; padding-bottom: 4px; scrollbar-width: none; }
+  HTML .bfx-list-bar button { flex: none; }
+  HTML .frappe-list { border-radius: 0; border-left: 0; border-right: 0; }
+}
 """
 
 

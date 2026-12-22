@@ -176,8 +176,15 @@
 	}
 
 	// ---- form view, drawn in place ------------------------------------------
+	// Header, route and action bar follow the Sommoti request-detail mock-up; the fields stay Frappe's own.
+	const has_wf = (frm) => !!(frappe.model.has_workflow && frappe.model.has_workflow(frm.doctype));
+	const wf_field = (frm) => (has_wf(frm) && frappe.workflow && frappe.workflow.get_state_fieldname ? frappe.workflow.get_state_fieldname(frm.doctype) : null) || "workflow_state";
+	const who = (u) => (u ? frappe.user.full_name(u) : "");
+	const when = (d) => (d ? frappe.datetime.str_to_user(d).replace(/:\d\d$/, "") : "");
+
 	function status_of(frm) {
 		const d = frm.doc;
+		if (has_wf(frm) && d[wf_field(frm)]) return [d[wf_field(frm)], kind_of(d[wf_field(frm)])];
 		if (frm.meta.is_submittable) return d.docstatus === 1 ? ["Submitted", "good"] : d.docstatus === 2 ? ["Cancelled", "bad"] : ["Draft", "wait"];
 		return d.status ? [d.status, kind_of(d.status)] : null;
 	}
@@ -186,14 +193,131 @@
 		const d = frm.doc;
 		const title = frm.is_new() ? __("New {0}", [__(frm.doctype)]) : (frm.meta.title_field && d[frm.meta.title_field]) || d.name;
 		const st = frm.is_new() ? null : status_of(frm);
-		const steps = frm.meta.is_submittable
-			? '<div class="bfx-steps">' + (d.docstatus === 2 ? "<i></i><i></i>" : d.docstatus === 1 ? '<i class="done"></i><i class="done"></i>' : '<i class="now"></i><i></i>') + "</div>" : "";
-		const meta = frm.is_new() ? "" : __("Created {0} by {1}", [frappe.datetime.str_to_user(d.creation), frappe.user.full_name(d.owner)]) +
-			" · " + __("Last changed {0} by {1}", [frappe.datetime.str_to_user(d.modified), frappe.user.full_name(d.modified_by)]);
-		return '<div class="bfx-form-title"><h3>' + esc(title) + (title !== d.name && !frm.is_new() ? ' <span class="bfx-form-name">' + esc(d.name) + "</span>" : "") +
-			"</h3>" + (st ? '<span class="bfx-pill bfx-pill-' + st[1] + '">' + esc(__(st[0])) + "</span>" : "") +
-			"</div>" + steps +
-			(meta ? '<div class="bfx-form-meta">' + esc(meta) + "</div>" : "");
+		const tag = [frm.meta.module, frm.doctype].filter(Boolean).map((x) => __(x)).join(" · ");
+		const sub = frm.is_new() ? __("Not saved yet") : [title !== d.name ? d.name : "",
+			d.docstatus === 1 ? __("submitted {0}", [when(d.modified)]) : __("created {0} by {1}", [when(d.creation), who(d.owner)])].filter(Boolean).join(" · ");
+		return '<div class="bfx-form-top"><span class="bfx-form-tag">' + esc(tag) + "</span>" +
+			(st ? '<span class="bfx-pill bfx-pill-' + st[1] + '">' + esc(__(st[0])) + "</span>" : "") + "</div>" +
+			'<h3 class="bfx-form-h">' + esc(title) + "</h3>" + '<div class="bfx-form-meta">' + esc(sub) + "</div>";
+	}
+
+	// The route: what has happened to the record, newest last, and what it waits for (hollow dot).
+	async function route(frm, box) {
+		const d = frm.doc;
+		if (frm.is_new()) { box.hidden = true; return; }
+		const steps = [{ done: true, title: __("Created"), who: who(d.owner), at: when(d.creation) }];
+		let waiting = null;
+		if (has_wf(frm)) {
+			const logs = ((frm.get_docinfo && frm.get_docinfo()) || {}).workflow_logs || [];
+			logs.slice().sort((x, y) => (x.creation > y.creation ? 1 : -1)).forEach((l) =>
+				steps.push({ done: true, title: frappe.utils.html2text ? frappe.utils.html2text(l.content || "") : l.content, who: who(l.owner), at: when(l.creation) }));
+			try {
+				const t = await frappe.xcall("frappe.model.workflow.get_transitions", { doc: d });
+				if (t && t.length) waiting = { title: t.map((x) => __(x.action)).join(" / "), note: __("Waiting since {0}", [when(d.modified)]) };
+			} catch (e) { /* no transitions for this user */ }
+		} else if (frm.meta.is_submittable) {
+			if (d.docstatus >= 1) steps.push({ done: true, title: __("Submitted"), who: who(d.modified_by), at: when(d.modified) });
+			if (d.docstatus === 2) steps.push({ done: true, bad: true, title: __("Cancelled"), who: who(d.modified_by), at: when(d.modified) });
+			if (d.docstatus === 0) waiting = { title: __("Submit"), note: __("Draft since {0}", [when(d.modified)]) };
+		} else if (d.modified !== d.creation) {
+			steps.push({ done: true, title: __("Last changed"), who: who(d.modified_by), at: when(d.modified) });
+		}
+		const li = (s) => '<li class="' + (s.done ? (s.bad ? "bad" : "done") : "wait") + '"><b>' + esc(s.title) + "</b>" + (s.who ? " · " + esc(s.who) : "") +
+			"<span>" + esc(s.at || s.note || "") + "</span></li>";
+		box.hidden = false;
+		box.innerHTML = '<div class="bfx-label">' + esc(__("Route")) + "</div><ol>" + steps.map(li).join("") + (waiting ? li(waiting) : "") + "</ol>";
+	}
+
+	function attachments(frm, box) {
+		const files = (frm.attachments && frm.attachments.get_attachments && frm.attachments.get_attachments()) || [];
+		box.hidden = !files.length || frm.is_new();
+		box.innerHTML = '<div class="bfx-label">' + esc(__("Attachments")) + '</div><div class="bfx-chips">' +
+			files.map((f) => '<a class="bfx-chip" target="_blank" rel="noopener" href="' + esc(f.file_url) + '">' + esc(f.file_name || f.file_url) + "</a>").join("") + "</div>";
+	}
+
+	// A bottom sheet to confirm an action, as in the mock-up.
+	function confirm_sheet(title, sub, label, danger) {
+		return new Promise((resolve) => {
+			const el = document.createElement("div");
+			el.className = "bfx-sheet-wrap";
+			el.innerHTML = '<div class="bfx-sheet" role="dialog" aria-modal="true"><h4>' + esc(title) + "</h4><p>" + esc(sub) + "</p>" +
+				'<button type="button" class="btn ' + (danger ? "bfx-btn-danger-solid" : "btn-primary") + '" data-ok>' + esc(label) + "</button>" +
+				'<button type="button" class="btn btn-default" data-no>' + esc(__("Cancel")) + "</button></div>";
+			const done = (v) => { el.remove(); resolve(v); };
+			el.addEventListener("click", (ev) => { if (ev.target === el || ev.target.closest("[data-no]")) done(false); else if (ev.target.closest("[data-ok]")) done(true); });
+			document.body.appendChild(el);
+			el.querySelector("[data-ok]").focus();
+		});
+	}
+
+	const DANGER = /(reject|return|cancel|decline|send back)/i;
+	async function action_bar(frm, bar) {
+		const d = frm.doc;
+		const p = (frm.perm && frm.perm[0]) || {};
+		const btn = (act, label, cls) => '<button type="button" class="btn ' + cls + '" data-bfx-act="' + esc(act) + '">' + esc(__(label)) + "</button>";
+		const out = [];
+		let wf = [];
+		if (has_wf(frm) && !frm.is_new() && !frm.is_dirty()) {
+			try { wf = (await frappe.xcall("frappe.model.workflow.get_transitions", { doc: d })) || []; } catch (e) { wf = []; }
+			const seen = {};
+			wf.forEach((t) => { if (!seen[t.action]) { seen[t.action] = 1; out.push(btn("wf:" + t.action, t.action, DANGER.test(t.action) ? "bfx-btn-danger" : "btn-primary")); } });
+			out.sort((x, y) => (x.includes("bfx-btn-danger") ? 0 : 1) - (y.includes("bfx-btn-danger") ? 0 : 1));
+		}
+		if (d.docstatus === 0 && (frm.is_new() || frm.is_dirty() || !wf.length) && (frm.is_new() ? p.create : p.write))
+			out.push(btn("save", "Save", frm.meta.is_submittable && !frm.is_new() ? "btn-default" : "btn-primary"));
+		if (!has_wf(frm)) {
+			if (d.docstatus === 0 && frm.meta.is_submittable && p.submit && !frm.is_new()) out.push(btn("submit", "Submit", "btn-primary"));
+			if (d.docstatus === 1 && frm.meta.is_submittable && p.cancel) out.unshift(btn("cancel", "Cancel", "bfx-btn-danger"));
+		}
+		if (d.docstatus === 2 && p.amend && frm.meta.is_submittable) out.push(btn("amend", "Amend", "btn-primary"));
+		bar.hidden = !out.length;
+		bar.classList.toggle("bfx-many", out.length > 1);
+		bar.innerHTML = '<span class="bfx-actions-note">' + esc(d.docstatus === 1 ? __("Submitted records can't be edited.") : d.docstatus === 2 ? __("This record is cancelled.") : "") +
+			'</span><span class="bfx-spacer"></span>' + out.join("");
+		document.body.classList.toggle("bfx-has-bar", !bar.hidden);
+		bar.onclick = async (ev) => {
+			const b = ev.target.closest("[data-bfx-act]");
+			if (!b) return;
+			const act = b.dataset.bfxAct;
+			if (act.startsWith("wf:")) {
+				const action = act.slice(3);
+				const title = (frm.meta.title_field && d[frm.meta.title_field]) || d.name;
+				if (!(await confirm_sheet(__("Confirm {0}", [__(action).toLowerCase()]), title + (title !== d.name ? " · " + d.name : ""), __(action), DANGER.test(action)))) return;
+				frappe.dom.freeze();
+				try { await frappe.xcall("frappe.model.workflow.apply_workflow", { doc: d, action: action }); await frm.reload_doc(); }
+				finally { frappe.dom.unfreeze(); }
+			} else if (act === "save") frm.save();
+			else if (act === "submit") frm.savesubmit();
+			else if (act === "cancel") frm.savecancel();
+			else if (act === "amend") frm.amend_doc();
+		};
+	}
+
+	function place(parent, cls, before) {
+		let el = parent.querySelector(":scope > ." + cls);
+		if (!el) { el = document.createElement("div"); el.className = cls; parent.insertBefore(el, before); }
+		return el;
+	}
+
+	function decorate_form(frm) {
+		if (!chosen(frm.doctype)) return;
+		document.body.classList.add("bfx-layout");
+		const page = frm.page && frm.page.wrapper && frm.page.wrapper.get ? frm.page.wrapper.get(0) : null;
+		const layout_el = frm.layout && frm.layout.wrapper && frm.layout.wrapper.get ? frm.layout.wrapper.get(0) : null;
+		if (!page || !layout_el) return;
+		const parent = layout_el.parentNode;
+		// A saved record the user can't change any more reads as label / value rows.
+		const p = (frm.perm && frm.perm[0]) || {};
+		document.body.classList.toggle("bfx-view", !frm.is_new() && (frm.doc.docstatus !== 0 || !p.write));
+		place(parent, "bfx-form-head", layout_el).innerHTML = form_head(frm);
+		const bar = place(parent, "bfx-form-actions", layout_el.nextSibling);
+		const files = place(parent, "bfx-attach", bar);
+		const rt = place(parent, "bfx-route", files);
+		attachments(frm, files);
+		route(frm, rt);
+		action_bar(frm, bar);
+		const side = page.querySelector(".form-sidebar");
+		if (side && !frm.meta.issingle) recent(frm, place(side, "bfx-recent", side.firstChild));
 	}
 
 	async function recent(frm, box) {
@@ -210,52 +334,13 @@
 		}).join("") + "</ul>" : '<p class="bfx-recent-empty">' + esc(__("No records yet.")) + "</p>");
 	}
 
-	function action_bar(frm, bar) {
-		const d = frm.doc;
-		const p = (frm.perm && frm.perm[0]) || {};
-		const btn = (act, label, cls) => '<button type="button" class="btn btn-sm ' + cls + '" data-bfx-act="' + act + '">' + esc(__(label)) + "</button>";
-		const out = [];
-		if (d.docstatus === 1 && frm.meta.is_submittable && p.cancel) out.push(btn("cancel", "Cancel", "btn-default bfx-btn-danger"));
-		if (d.docstatus === 0 && (frm.is_new() ? p.create : p.write)) out.push(btn("save", "Save", frm.meta.is_submittable ? "btn-default" : "btn-primary"));
-		if (d.docstatus === 0 && frm.meta.is_submittable && p.submit && !frm.is_new()) out.push(btn("submit", "Submit", "btn-primary"));
-		if (d.docstatus === 2 && p.amend && frm.meta.is_submittable) out.push(btn("amend", "Amend", "btn-primary"));
-		bar.hidden = !out.length;
-		bar.innerHTML = '<span class="bfx-actions-note">' + esc(d.docstatus === 1 ? __("Submitted records can't be edited.") : d.docstatus === 2 ? __("This record is cancelled.") : "") +
-			'</span><span class="bfx-spacer"></span>' + out.join("");
-		bar.onclick = (ev) => {
-			const b = ev.target.closest("[data-bfx-act]");
-			if (!b) return;
-			const act = b.dataset.bfxAct;
-			if (act === "save") frm.save();
-			else if (act === "submit") frm.savesubmit();
-			else if (act === "cancel") frm.savecancel();
-			else if (act === "amend") frm.amend_doc();
-		};
-	}
-
-	function decorate_form(frm) {
-		if (!chosen(frm.doctype)) return;
-		document.body.classList.add("bfx-layout");
-		const page = frm.page && frm.page.wrapper && frm.page.wrapper.get ? frm.page.wrapper.get(0) : null;
-		const layout_el = frm.layout && frm.layout.wrapper && frm.layout.wrapper.get ? frm.layout.wrapper.get(0) : null;
-		if (!page || !layout_el) return;
-		let head = layout_el.parentNode.querySelector(":scope > .bfx-form-head");
-		if (!head) { head = document.createElement("div"); head.className = "bfx-form-head"; layout_el.parentNode.insertBefore(head, layout_el); }
-		head.innerHTML = form_head(frm);
-		let bar = layout_el.parentNode.querySelector(":scope > .bfx-form-actions");
-		if (!bar) { bar = document.createElement("div"); bar.className = "bfx-form-actions"; layout_el.parentNode.insertBefore(bar, layout_el.nextSibling); }
-		action_bar(frm, bar);
-		const side = page.querySelector(".form-sidebar");
-		if (side && !frm.meta.issingle) {
-			let box = side.querySelector(":scope > .bfx-recent");
-			if (!box) { box = document.createElement("div"); box.className = "bfx-recent"; side.insertBefore(box, side.firstChild); }
-			recent(frm, box);
-		}
-	}
-
 	function add_form_hooks() {
 		// Frappe raises these for every form, so no DocType needs its own hook.
 		$(document).on("form-refresh", (e, frm) => { if (frm && frm.doctype) decorate_form(frm); });
+		// Leaving a form: the view and action-bar classes belong to it only.
+		if (frappe.router && frappe.router.on) frappe.router.on("change", () => {
+			if ((frappe.get_route() || [])[0] !== "Form") document.body.classList.remove("bfx-view", "bfx-has-bar");
+		});
 	}
 
 	function start() {
