@@ -495,6 +495,17 @@ HTML .bfx-mfa-key code { font-size: 13px; letter-spacing: .04em; }
   HTML .bfx-list-bar { flex-wrap: nowrap; overflow-x: auto; margin: 0 12px 10px; padding-bottom: 4px; scrollbar-width: none; }
   HTML .bfx-list-bar button { flex: none; }
   HTML .frappe-list { border-radius: 0; border-left: 0; border-right: 0; }
+  /* Rows fit the screen: no sideways scroll that cuts off the status pill */
+  HTML .frappe-list .result-container .result, HTML .layout-main-section-wrapper .frappe-list .result-container .result { display: block !important; min-width: 0 !important; width: 100% !important; }
+  HTML .frappe-list .result .list-row-container, HTML .frappe-list .list-row-head { width: 100% !important; min-width: 0 !important; }
+  HTML .frappe-list .list-row .level-left { flex: 1 1 auto; min-width: 0; }
+  HTML .frappe-list .list-row .level-right { flex: none; }
+  /* KPI cards: compact on phones */
+  HTML .bfx-kpi-trend { font-size: 11px; }
+  HTML .bfx-spark { height: 26px; }
+  HTML .bfx-kpi { padding-bottom: 26px !important; }
+  /* Prompts sit above Frappe's bottom tab bar */
+  HTML.has-mobile-nav .bfx-pwa { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
 """
 
