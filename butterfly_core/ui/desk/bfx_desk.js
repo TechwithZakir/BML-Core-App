@@ -138,6 +138,14 @@
 		layout().forEach((dt) => {
 			frappe.ui.form.on(dt, {
 				refresh(frm) {
+					// A record opened straight from its address loads the classic form without a route change.
+					const r = frappe.get_route() || [];
+					if (!classic[dt] && r[0] === "Form" && r[1] === dt) {
+						const name = frm.is_new() ? "" : frm.doc.name;
+						if (frm.is_new()) { try { frappe.model.remove_from_locals(dt, frm.doc.name); } catch (e) { /* not fatal */ } }
+						setTimeout(() => frappe.set_route("ui", "doc-form", name ? { doctype: dt, name: name } : { doctype: dt }), 0);
+						return;
+					}
 					frm.add_custom_button(__("New layout"), () => window.bfx_open_layout(dt, frm.is_new() ? "" : frm.doc.name));
 				},
 			});
