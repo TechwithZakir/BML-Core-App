@@ -17,6 +17,7 @@ website_route_rules = [{"from_route": "/ui/<path:screen>", "to_route": "ui"}]
 # The site UI Theme also styles Frappe Desk (served from the live theme version).
 app_include_css = ["/api/method/butterfly_core.ui.api.desk_theme_css"]
 app_include_js = ["/api/method/butterfly_core.ui.api.desk_js"]
+web_include_css = ["/api/method/butterfly_core.ui.api.login_css"]
 boot_session = "butterfly_core.ui.api.boot_session"
 
 after_migrate = ["butterfly_core.audit.triggers.install", "butterfly_core.ui.sync.after_migrate"]

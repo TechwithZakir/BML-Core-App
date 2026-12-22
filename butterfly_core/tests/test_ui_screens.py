@@ -399,3 +399,6 @@ class TestUIScreens(IntegrationTestCase):
 		css = common.desk_css({"primary_color": "#123456"})
 		self.assertIn('html[data-theme="light"] body.bfx-layout .bfx-list-bar', css)
 		self.assertIn("body.bfx-layout .bfx-form-head", css)
+		login = common.login_css({"primary_color": "#123456"})
+		self.assertIn('body[data-path="login"]', login)
+		self.assertIn("--bfx-p: #123456;", login)

@@ -386,3 +386,15 @@ def desk_js():
 	resp = Response(js, mimetype="text/javascript")
 	resp.headers["Cache-Control"] = "no-cache"
 	return resp
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def login_css():
+	"""hooks.web_include_css: the /login page in the theme (scoped to it, so other web pages are untouched)."""
+	from werkzeug.wrappers import Response
+
+	v = versions.live_theme_version()
+	tokens = json.loads(v.theme_json or "{}") if v else {}
+	resp = Response(common.login_css(tokens), mimetype="text/css")
+	resp.headers["Cache-Control"] = "no-cache"
+	return resp

@@ -393,3 +393,34 @@ HTML .form-layout .form-column.col-sm-12 > form > .frappe-control:is([data-field
 HTML .form-layout .form-grid .grid-heading-row { background: #f2f5f7; }
 HTML .form-layout .form-grid .grid-heading-row .static-area { font-size: 13px; font-weight: 600; color: #2f3b46; }
 """
+
+
+def login_css(tokens: dict) -> str:
+	"""Frappe's /login page in the concept look: on wide screens the left half is a panel in the theme colour
+	(with the theme logo, if set) and the sign-in card sits on the right; inputs and the button follow the theme."""
+	t = {k: _css_safe((tokens.get(k) or "").strip()) for k in THEME_TOKENS}
+	p = t["primary_color"] or "#1d6b43"
+	logo = t["logo"].replace('"', "")
+	S = 'body[data-path="login"]'
+	css = f"""{S} {{ --bfx-p: {p}; background: #f6f8f7; }}
+{S} .page-card, {S} .login-content {{ background: #fff; border: 1px solid #e3e8e6; border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(16,24,40,.06); padding: 36px 32px; }}
+{S} .page-card-head h4 {{ font-weight: 800; letter-spacing: -.01em; }}
+{S} .form-control {{ height: 48px; border-radius: 12px; border: 1px solid #d5ddda; background: #fff; }}
+{S} .form-control:focus {{ border-color: var(--bfx-p); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bfx-p) 22%, transparent); }}
+{S} .btn-primary, {S} .btn-login, {S} button[type="submit"] {{ background: var(--bfx-p); border-color: var(--bfx-p); color: #fff;
+  height: 48px; border-radius: 12px; font-weight: 600; }}
+{S} .btn-primary:hover, {S} .btn-login:hover {{ background: color-mix(in srgb, var(--bfx-p) 85%, #000); }}
+{S} a {{ color: color-mix(in srgb, var(--bfx-p) 85%, #000); }}
+{S} .social-logins .btn, {S} .login-with-email-link {{ border-radius: 12px; border: 1px solid #d5ddda; background: #fff; }}
+@media (min-width: 992px) {{
+  {S}::before {{ content: ""; position: fixed; inset: 0 50% 0 0; z-index: 0;
+    background: radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--bfx-p) 55%, #ffffff) 0, transparent 45%),
+      linear-gradient(160deg, color-mix(in srgb, var(--bfx-p) 92%, #ffffff), color-mix(in srgb, var(--bfx-p) 70%, #000000)); }}
+  {S}::after {{ content: ""; position: fixed; left: 6%; top: 8%; width: 30%; height: 70px; z-index: 1;
+    background: {f'url("{logo}") left center / contain no-repeat' if logo else 'none'}; }}
+  {S} .page-content-wrapper, {S} main, {S} .page_content {{ position: relative; z-index: 2; margin-left: 50%; }}
+  {S} .navbar, {S} .web-footer, {S} footer {{ position: relative; z-index: 2; margin-left: 50%; background: transparent; }}
+}}
+"""
+	return css
