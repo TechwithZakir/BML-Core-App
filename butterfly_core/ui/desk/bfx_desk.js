@@ -486,7 +486,8 @@
 		if (!ac_open(ul)) return;
 		const r = input.getBoundingClientRect();
 		const bar = document.querySelector(".bfx-form-actions:not([hidden])");
-		const floor = bar && bar.offsetParent ? Math.min(window.innerHeight, bar.getBoundingClientRect().top) : window.innerHeight;
+		// The bar is position: fixed, so its offsetParent is always null: ask for its boxes to see whether it is shown.
+		const floor = bar && bar.getClientRects().length ? Math.min(window.innerHeight, bar.getBoundingClientRect().top) : window.innerHeight;
 		const need = Math.min(ul.scrollHeight, 320) + 8;
 		const below = floor - r.bottom;
 		if (below < need && r.top - 70 > below) ul.classList.add("bfx-ac-up");
