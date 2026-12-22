@@ -64,15 +64,17 @@
 
 	async function kpis(dt, filters) {
 		const meta = frappe.get_meta(dt) || { fields: [] };
-		const count = (extra) => frappe.xcall("frappe.client.get_count", { doctype: dt, filters: filters.concat(extra || []) });
+		const count = (extra) => frappe.xcall("frappe.client.get_count", { doctype: dt, filters: filters.concat(extra || []) }, "GET", { silent: true }).catch(() => 0);
 		const total = await count();
 		const cards = [{ label: __("Total {0}", [__(dt)]), value: total, kind: "total" }];
 		const status = meta.fields.find((f) => f.fieldname === "status" && f.fieldtype === "Select");
 		try {
 			if (status) {
-				const rows = await frappe.xcall("frappe.client.get_list", { doctype: dt, fields: ["status", "count(name) as count"], filters: filters,
-					group_by: "status", order_by: "count desc", limit_page_length: 3 });
-				(rows || []).forEach((r) => cards.push({ label: __(r.status || "Not set"), value: r.count, kind: kind_of(r.status) }));
+				// One count per status option (no SQL aggregates through the API); the three biggest are shown.
+				const options = String(status.options || "").split("\n").map((o) => o.trim()).filter(Boolean).slice(0, 12);
+				const counts = await Promise.all(options.map((o) => count([["status", "=", o]]).then((n) => ({ status: o, count: n }))));
+				counts.filter((r) => r.count).sort((a, b) => b.count - a.count).slice(0, 3)
+					.forEach((r) => cards.push({ label: __(r.status), value: r.count, kind: kind_of(r.status) }));
 			} else if (meta.is_submittable) {
 				const [d, s, c] = await Promise.all([count([["docstatus", "=", 0]]), count([["docstatus", "=", 1]]), count([["docstatus", "=", 2]])]);
 				cards.push({ label: __("Draft"), value: d, kind: "wait" }, { label: __("Submitted"), value: s, kind: "good" }, { label: __("Cancelled"), value: c, kind: "bad" });
