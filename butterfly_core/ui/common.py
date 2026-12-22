@@ -462,6 +462,8 @@ HTML .bfx-pwa span { flex: 1; }
 HTML .bfx-pwa .btn { border-radius: 10px; }
 HTML .bfx-pwa-x { background: transparent; font-size: 20px; line-height: 1; color: var(--text-muted); }
 HTML.bfx-has-bar .bfx-pwa { bottom: 92px; }
+/* Frappe's back-to-top button sits above the action bar, not on its buttons */
+HTML.bfx-has-bar .scroll-to-top { bottom: 86px !important; }
 HTML .bfx-mfa { text-align: center; } HTML .bfx-mfa ol { text-align: left; padding-left: 18px; color: var(--text-muted); }
 HTML .bfx-mfa img { width: 200px; height: 200px; margin: 6px auto 10px; display: block; border-radius: 12px; }
 HTML .bfx-mfa-key code { font-size: 13px; letter-spacing: .04em; }
