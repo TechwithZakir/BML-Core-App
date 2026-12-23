@@ -42,11 +42,27 @@ self.addEventListener("push", (e) => {
 	}));
 });
 
+// A tap opens the record the alert is about. An app that is already open is brought forward and told the address
+// (iOS has no WindowClient.navigate, and navigate() fails for a page this worker doesn't control). An app that is
+// closed is opened there; iOS may start it on its start page instead, so the address also waits in a cache for the
+// page to pick up when it starts.
+const NAV_CACHE = "bfx-nav";
+const NAV_KEY = "/__bfx_open";
+const safe_url = (u) => (typeof u === "string" && u.startsWith("/") && !u.startsWith("//") ? u : "/desk");
+
 self.addEventListener("notificationclick", (e) => {
 	e.notification.close();
-	const url = (e.notification.data && e.notification.data.url) || "/desk";
-	e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-		for (const c of list) if (c.url.startsWith(self.location.origin) && "focus" in c) { c.navigate(url); return c.focus(); }
-		return self.clients.openWindow(url);
-	}));
+	const url = safe_url(e.notification.data && e.notification.data.url);
+	e.waitUntil((async () => {
+		const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+		const c = list.find((w) => w.url.startsWith(self.location.origin));
+		if (c) {
+			try { await c.focus(); } catch (err) { /* focus can be refused; the message still opens the record */ }
+			c.postMessage({ type: "bfx-open", url });
+			return;
+		}
+		const cache = await caches.open(NAV_CACHE);
+		await cache.put(NAV_KEY, new Response(JSON.stringify({ url, at: Date.now() })));
+		return self.clients.openWindow(new URL(url, self.location.origin).href);
+	})());
 });

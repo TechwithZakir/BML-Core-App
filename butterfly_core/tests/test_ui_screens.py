@@ -433,6 +433,30 @@ class TestUIScreens(IntegrationTestCase):
 		with patch.object(frappe.db, "commit"):
 			self.assertTrue(mfa.confirm(pyotp.TOTP(r["secret"]).now())["enrolled"])
 
+	def test_18_alert_tap_opens_the_record(self):
+		from frappe.utils import get_url
+
+		from butterfly_core.ui import api, pwa
+
+		log = frappe._dict
+		self.assertEqual(pwa._url_for(log(document_type="Sales Invoice", document_name="ACC-SINV-2026-00001")),
+			"/desk/sales-invoice/ACC-SINV-2026-00001")
+		self.assertEqual(pwa._url_for(log(document_type="ToDo", document_name="a/b c")), "/desk/todo/a%2Fb%20c")
+		self.assertEqual(pwa._url_for(log(link="/desk/todo/x")), "/desk/todo/x")
+		self.assertEqual(pwa._url_for(log(link=get_url() + "/desk/todo/x")), "/desk/todo/x")
+		for bad in ("https://evil.example/desk", "//evil.example/desk", "javascript:alert(1)"):
+			self.assertEqual(pwa._url_for(log(link=bad)), "/desk")
+		self.assertEqual(pwa._url_for(log()), "/desk")
+		# The worker brings an open app forward and tells it the address; it never relies on WindowClient.navigate,
+		# which iOS lacks. A closed app gets the address through the cache as well as openWindow.
+		sw = pwa.sw().get_data(as_text=True)
+		self.assertNotIn(".navigate(", sw)
+		for part in ('postMessage({ type: "bfx-open"', '"bfx-nav"', '"/__bfx_open"', "openWindow(new URL(url, self.location.origin)"):
+			self.assertIn(part, sw)
+		js = api.desk_js().get_data(as_text=True)
+		for part in ('"bfx-open"', 'caches.open("bfx-nav")', "frappe.router.push_state(url)"):
+			self.assertIn(part, js)
+
 	def test_17_app_settings_live_in_the_theme(self):
 		from butterfly_core.ui import common, mfa
 

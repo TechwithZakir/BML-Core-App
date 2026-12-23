@@ -424,8 +424,32 @@
 	}
 	window.bfx_setup_authenticator = setup_authenticator;
 
+	// Alert taps: the worker sends the record's address to an open app, or leaves it in a cache for a starting one.
+	function open_from_alert(url) {
+		if (typeof url !== "string" || !url.startsWith("/") || url.startsWith("//")) return;
+		if (location.pathname + location.search === url) return;
+		if (url.startsWith("/desk") && frappe.router && frappe.router.push_state) frappe.router.push_state(url);
+		else location.assign(url);
+	}
+	async function open_pending() {
+		if (!window.caches) return;
+		try {
+			const cache = await caches.open("bfx-nav");
+			const hit = await cache.match("/__bfx_open");
+			if (!hit) return;
+			await cache.delete("/__bfx_open");
+			const d = await hit.json();
+			if (d && Date.now() - d.at < 120000) open_from_alert(d.url);
+		} catch (e) { /* nothing waiting */ }
+	}
+	window.bfx_open_from_alert = open_from_alert;
+
 	async function start_pwa() {
 		head_tags();
+		if ("serviceWorker" in navigator) {
+			navigator.serviceWorker.addEventListener("message", (e) => e.data && e.data.type === "bfx-open" && open_from_alert(e.data.url));
+			open_pending();
+		}
 		const mfa = frappe.boot.bfx_mfa || {};
 		// Only while two-factor is switched on in the UI Theme (it is off; passkeys with Entra ID come later).
 		if (mfa.site_on && mfa.required && !mfa.enrolled)

@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
-from frappe.utils import strip_html
+from frappe.utils import get_url, strip_html
 
 from butterfly_core.ui import common, versions
 
@@ -221,10 +221,15 @@ def unsubscribe(endpoint: str):
 
 
 def _url_for(log) -> str:
-	if log.get("link"):
-		return log.link if log.link.startswith("/") else "/desk"
+	"""The page an alert opens: always a path on this site, as the service worker only opens those."""
+	link = (log.get("link") or "").strip()
+	if link:
+		site = get_url().rstrip("/")
+		if link.startswith(site + "/"):
+			link = link[len(site):]
+		return link if link.startswith("/") and not link.startswith("//") else "/desk"
 	if log.get("document_type") and log.get("document_name"):
-		return "/desk/" + frappe.scrub(log.document_type).replace("_", "-") + "/" + quote(str(log.document_name))
+		return "/desk/" + frappe.scrub(log.document_type).replace("_", "-") + "/" + quote(str(log.document_name), safe="")
 	return "/desk"
 
 
